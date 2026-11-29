@@ -178,7 +178,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
     if (!calls) return [];
     if (!terms.length) return calls;
     return calls.filter((s) => {
-      const hay = [s.title, s.situation, ...(s.spot ?? []), ...s.tags].join(" ").toLowerCase();
+      const hay = [s.title, s.situation, s.call ?? "", ...(s.spot ?? []), ...s.tags].join(" ").toLowerCase();
       return terms.every((t) => hay.includes(t));
     });
   }, [calls, terms]);
@@ -320,6 +320,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
                   <button type="button" className="card call" onClick={() => setPicked(s)}>
                     <span className="call-title">{s.title}</span>
                     <span className="call-spot">{s.situation}</span>
+                    {s.call && <span className="call-line">{s.call}</span>}
                   </button>
                 </li>
               ))}
@@ -444,6 +445,12 @@ function ScenarioCard({ s }: { s: Scenario }) {
             ))}
           </ul>
         </>
+      )}
+      {s.call && (
+        <p className="call-box">
+          <span className="eyebrow">The call</span>
+          {s.call}
+        </p>
       )}
       <h3>What the rules say</h3>
       <ul>
