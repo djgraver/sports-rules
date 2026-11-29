@@ -41,6 +41,7 @@ test("scenario files are well formed", { skip: !existsSync(dir) }, () => {
     for (const s of data.scenarios) {
       assert.ok(s.id && s.title && s.situation && s.best_call, `${f}: ${s.id}`);
       assert.ok(s.rules.length > 0, `${f}: ${s.id} cites no rules`);
+      assert.ok(s.spot && s.spot.length > 0, `${f}: ${s.id} has no "how to spot it" cues`);
       assert.ok(["High", "Medium", "Low"].includes(s.confidence), `${f}: ${s.id}`);
     }
   }

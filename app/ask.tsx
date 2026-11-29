@@ -43,31 +43,36 @@ function store(key: string, value?: string): string {
 export default function Ask({ sports, defaultSport, basePath }: { sports: SportOption[]; defaultSport: string; basePath: string }) {
   const firstLoaded = sports.find((s) => s.loaded)?.id ?? sports[0].id;
   const [sport, setSport] = useState(sports.find((s) => s.id === defaultSport && s.loaded) ? defaultSport : firstLoaded);
-  const [myDefault, setMyDefault] = useState(defaultSport);
   const [apiKey, setApiKey] = useState("");
   const [showSettings, setShowSettings] = useState(false);
   const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState<LoadedSport | null>(null);
   const [results, setResults] = useState<RuleChunk[]>([]);
+  // false while typing (predictive dropdown), true once a suggestion is picked or Search is pressed.
+  const [committed, setCommitted] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [answer, setAnswer] = useState("");
   const [consulted, setConsulted] = useState<RuleChunk[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [browse, setBrowse] = useState<Scenario[] | null>(null);
+  const [calls, setCalls] = useState<Scenario[] | null>(null);
+  const [showCalls, setShowCalls] = useState(false);
   const [picked, setPicked] = useState<Scenario | null>(null);
   const indexes = useRef(new Map<string, LoadedSport>());
+  const input = useRef<HTMLInputElement>(null);
   const current = sports.find((s) => s.id === sport)!;
 
   // Restore this browser's settings.
   useEffect(() => {
     setApiKey(store(KEY_STORAGE));
     const saved = store(DEFAULT_STORAGE);
-    if (saved && sports.some((s) => s.id === saved && s.loaded)) {
-      setMyDefault(saved);
-      setSport(saved);
-    }
+    if (saved && sports.some((s) => s.id === saved && s.loaded)) setSport(saved);
   }, [sports]);
+
+  function chooseSport(id: string) {
+    setSport(id);
+    store(DEFAULT_STORAGE, id);
+  }
 
   // Load the rulebook as soon as a sport is picked, so results appear while typing.
   useEffect(() => {
@@ -75,7 +80,8 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
     setLoaded(null);
     setAnswer("");
     setConsulted([]);
-    setBrowse(null);
+    setCalls(null);
+    setShowCalls(false);
     setPicked(null);
     setError("");
     const cached = indexes.current.get(sport);
@@ -103,27 +109,33 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   // Search as you type.
   useEffect(() => {
     if (!loaded) return;
-    const t = setTimeout(() => {
-      setResults(query.trim() ? lookup(loaded, query, 25) : []);
-      setOpen(new Set());
-    }, 120);
+    const t = setTimeout(() => setResults(query.trim() ? lookup(loaded, query, 25, true) : []), 100);
     return () => clearTimeout(t);
   }, [query, loaded]);
 
-  async function toggleBrowse() {
-    if (browse) return setBrowse(null);
+  async function toggleCalls() {
+    setShowSettings(false);
+    if (showCalls) return setShowCalls(false);
     setPicked(null);
+    setShowCalls(true);
+    if (calls) return;
     try {
       const res = await fetch(`${basePath}/scenarios/${sport}.json`);
-      setBrowse(res.ok ? ((await res.json()) as ScenarioFile).scenarios : []);
+      setCalls(res.ok ? ((await res.json()) as ScenarioFile).scenarios : []);
     } catch {
-      setBrowse([]);
+      setCalls([]);
     }
   }
 
+  function commit(c?: RuleChunk) {
+    setCommitted(true);
+    setOpen(new Set(c ? [c.id] : []));
+    input.current?.blur(); // hide the keyboard so the results can be read
+    if (c) setTimeout(() => document.getElementById(`r-${c.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" }), 50);
+  }
+
   // Optional, needs a paid API key: a written answer built from the matching rules.
-  async function askAi(e: React.FormEvent) {
-    e.preventDefault();
+  async function askAi() {
     const q = query.trim();
     const info = getSport(sport);
     if (!q || busy || !info || !loaded || !apiKey) return;
@@ -161,127 +173,191 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   };
   const terms = useMemo(() => queryTerms(query), [query]);
   const primarySource = loaded?.file.documents[0]?.source;
+  const heading = (c: RuleChunk) => (c.section && c.section !== c.title ? c.section : c.title) + (/~\d+$/.test(c.id) ? " (cont.)" : "");
+  const shownCalls = useMemo(() => {
+    if (!calls) return [];
+    if (!terms.length) return calls;
+    return calls.filter((s) => {
+      const hay = [s.title, s.situation, ...(s.spot ?? []), ...s.tags].join(" ").toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    });
+  }, [calls, terms]);
+  const suggesting = !committed && !showCalls && !!query.trim() && !!loaded;
 
   return (
-    <section>
-      <form onSubmit={askAi} className="card">
-        <div className="row">
-          <label htmlFor="sport">Sport</label>
-          <button type="button" className="link" onClick={() => setShowSettings((v) => !v)}>
-            {showSettings ? "Close settings" : "Settings"}
+    <>
+      <div className="topbar">
+        <form
+          className="searchrow"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!showCalls) commit();
+            else input.current?.blur();
+          }}
+        >
+          <input
+            ref={input}
+            id="q"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-label={showCalls ? "Filter common calls" : `Search the ${current.name} rules`}
+            value={query}
+            placeholder={showCalls ? "Filter common calls" : `Search ${current.name} rules`}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setCommitted(false);
+            }}
+            onFocus={() => setShowSettings(false)}
+          />
+          <button
+            type="button"
+            className="iconbtn"
+            aria-label="Settings"
+            aria-expanded={showSettings}
+            onClick={() => setShowSettings((v) => !v)}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+                transform="translate(-1 0)"
+              />
+            </svg>
           </button>
-        </div>
-        <select id="sport" value={sport} onChange={(e) => setSport(e.target.value)}>
-          {sports.map((s) => (
-            <option key={s.id} value={s.id} disabled={!s.loaded}>
-              {s.name}
-              {s.loaded ? "" : " (coming soon)"}
-            </option>
-          ))}
-        </select>
-        <p className="muted">
-          {current.governingBodies}
-          {sport !== myDefault && (
-            <>
-              {" · "}
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  store(DEFAULT_STORAGE, sport);
-                  setMyDefault(sport);
-                }}
-              >
-                Make this my default
-              </button>
-            </>
+        </form>
+
+        {suggesting && (
+          <ul className="suggest" role="listbox" aria-label="Suggestions">
+            {results.length === 0 ? (
+              <li className="muted suggest-empty">No rules match. Try another word or a rule number.</li>
+            ) : (
+              results.slice(0, 8).map((c) => (
+                <li key={c.id} role="option" aria-selected={false}>
+                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => commit(c)}>
+                    <span className="hit-ref">{c.ref || "Section"}</span>
+                    <span className="suggest-title">
+                      <Highlight text={heading(c)} terms={terms} />
+                    </span>
+                  </button>
+                </li>
+              ))
+            )}
+            {results.length > 8 && (
+              <li>
+                <button type="button" className="suggest-all" onMouseDown={(e) => e.preventDefault()} onClick={() => commit()}>
+                  See all {results.length} results
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+
+        <div className="subrow">
+          <button type="button" className="chip" onClick={() => setShowSettings((v) => !v)}>
+            {current.name}
+          </button>
+          {current.scenarioCount > 0 && (
+            <button type="button" className={`chip${showCalls ? " on" : ""}`} aria-pressed={showCalls} onClick={toggleCalls}>
+              Common calls ({current.scenarioCount})
+            </button>
           )}
-        </p>
+        </div>
+      </div>
 
-        {showSettings && (
-          <div className="settings">
-            <p>
-              <strong>Optional: AI answers.</strong> Paste an Anthropic API key to get a written answer to a question
-              about a situation. Anthropic charges for each question, billed to your key.
-            </p>
-            <label htmlFor="key">Anthropic API key (paid)</label>
-            <input
-              id="key"
-              type="password"
-              autoComplete="off"
-              placeholder="sk-ant-…"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value.trim())}
-              onBlur={() => store(KEY_STORAGE, apiKey)}
-            />
-            <p className="muted">Stored only in this browser and sent only to Anthropic. Everything else in the app works without it.</p>
-          </div>
-        )}
+      {showSettings && (
+        <section className="card settings">
+          <label htmlFor="sport">Sport</label>
+          <select id="sport" value={sport} onChange={(e) => chooseSport(e.target.value)}>
+            {sports.map((s) => (
+              <option key={s.id} value={s.id} disabled={!s.loaded}>
+                {s.name}
+                {s.loaded ? "" : " (coming soon)"}
+              </option>
+            ))}
+          </select>
+          <p className="muted">{current.governingBodies}. The app remembers your choice on this device.</p>
 
-        <label htmlFor="q">Search the rules</label>
-        <input
-          id="q"
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          value={query}
-          placeholder={`e.g. ${EXAMPLES[sport] ?? "a rule name or number"}`}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {apiKey && (
-          <button type="submit" disabled={busy || !query.trim() || !loaded}>
-            {busy ? "Checking the rulebook…" : "Ask AI about this situation"}
+          <label htmlFor="key">Optional: AI answers (paid)</label>
+          <input
+            id="key"
+            type="password"
+            autoComplete="off"
+            placeholder="Anthropic API key, sk-ant-…"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value.trim())}
+            onBlur={() => store(KEY_STORAGE, apiKey)}
+          />
+          <p className="muted">
+            Paste an Anthropic API key to get a written answer about a situation. Anthropic bills each question to your key. It is
+            stored only in this browser. Everything else works without it.
+          </p>
+          <button type="button" onClick={() => setShowSettings(false)}>
+            Done
           </button>
-        )}
-        {current.scenarioCount > 0 && (
-          <button type="button" className="link browse" onClick={toggleBrowse}>
-            {browse ? "Hide common calls" : `Browse ${current.scenarioCount} common calls for ${current.name}`}
-          </button>
-        )}
-      </form>
+        </section>
+      )}
 
       {error && <p className="error">{error}</p>}
 
-      {browse && (
-        <section className="card">
-          <h2>Common calls: {current.name}</h2>
-          <ul className="browse-list">
-            {browse.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
-                    setPicked(s);
-                    setBrowse(null);
-                  }}
-                >
-                  {s.title}
-                </button>
-              </li>
-            ))}
-          </ul>
+      {showCalls && !picked && (
+        <section>
+          <p className="muted intro">
+            Situations that often cause arguments in {current.name}, with what to look for and the best call.
+          </p>
+          {calls === null ? (
+            <p className="muted">Loading…</p>
+          ) : shownCalls.length === 0 ? (
+            <p className="muted">No common calls match that.</p>
+          ) : (
+            <ul className="calls">
+              {shownCalls.map((s) => (
+                <li key={s.id}>
+                  <button type="button" className="card call" onClick={() => setPicked(s)}>
+                    <span className="call-title">{s.title}</span>
+                    <span className="call-spot">{s.situation}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
-      {picked && <ScenarioCard s={picked} />}
+      {showCalls && picked && (
+        <>
+          <button type="button" className="link back" onClick={() => setPicked(null)}>
+            ← All common calls
+          </button>
+          <ScenarioCard s={picked} />
+        </>
+      )}
 
-      {(answer || busy) && (
+      {!showCalls && (answer || busy) && (
         <article className="card answer">
           <ReactMarkdown>{answer || "_Thinking…_"}</ReactMarkdown>
           {consulted.length > 0 && <p className="muted">Based on {consulted.map((c) => c.ref).filter(Boolean).join(", ")}.</p>}
         </article>
       )}
 
-      {query.trim() && loaded && (
+      {!showCalls && committed && query.trim() && loaded && (
         <section className="results">
+          {apiKey && (
+            <button type="button" disabled={busy} onClick={askAi}>
+              {busy ? "Checking the rulebook…" : "Ask AI about this situation"}
+            </button>
+          )}
           {results.length === 0 ? (
-            <p className="muted">No rules mention that. Try a different word, or the rule number.</p>
+            <p className="muted">No rules match. Try a different word, or the rule number.</p>
           ) : (
             <ol className="hits">
               {results.map((c) => {
                 const isOpen = open.has(c.id);
                 return (
-                  <li key={c.id} className="card hit">
+                  <li key={c.id} id={`r-${c.id}`} className="card hit">
                     <button
                       type="button"
                       className="hit-head"
@@ -297,7 +373,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
                     >
                       <span className="hit-ref">{c.ref || "Section"}</span>
                       <span className="hit-title">
-                        <Highlight text={c.section && c.section !== c.title ? c.section : c.title} terms={terms} />
+                        <Highlight text={heading(c)} terms={terms} />
                         {c.section && c.section !== c.title && <span className="muted"> · {c.title}</span>}
                       </span>
                     </button>
@@ -324,7 +400,13 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
           )}
         </section>
       )}
-    </section>
+
+      {!showCalls && !query.trim() && !showSettings && (
+        <p className="muted intro">
+          Type a word or a rule number, e.g. {EXAMPLES[sport] ?? "a rule name or number"}. Exact phrases come first.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -353,6 +435,16 @@ function ScenarioCard({ s }: { s: Scenario }) {
       <p className="eyebrow">Common call</p>
       <h2>{s.title}</h2>
       <p>{s.situation}</p>
+      {s.spot && s.spot.length > 0 && (
+        <>
+          <h3>How to spot it</h3>
+          <ul>
+            {s.spot.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
       <h3>What the rules say</h3>
       <ul>
         {s.rules.map((r) => (

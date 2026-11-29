@@ -38,6 +38,8 @@ export interface Scenario {
   id: string;
   title: string;
   situation: string;
+  /** What to look for on the field to recognise this situation, in plain language. */
+  spot?: string[];
   tags: string[];
   /** Rules that apply, with a plain-language summary of what each says. */
   rules: { ref: string; says: string }[];
