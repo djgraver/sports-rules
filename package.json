@@ -1,6 +1,6 @@
 {
   "name": "sports-rules",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "test": "node --import tsx --test test/*.test.ts",
     "ingest": "tsx scripts/ingest.ts",
     "prebuild": "node scripts/copy-rules.mjs",
-    "predev": "node scripts/copy-rules.mjs"
+    "predev": "node scripts/copy-rules.mjs",
+    "postbuild": "node scripts/build-sw.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
