@@ -150,3 +150,24 @@ test("known titles wrapped over two lines are recognised", () => {
   assert.ok(law9, "Law 9.1 found");
   assert.equal(law9.title, "The Ball In and Out of Play");
 });
+
+test("inline hockey: glossary, top-level rules and annexes get their own chunks", () => {
+  const aus = SPORTS.find((s) => s.id === "inline-hockey")!.docs[0];
+  const body = "The referee shall decide as set out in this rule, and play continues afterwards. ";
+  const pages = [
+    "cover", "contents", "contents", "contents",
+    ["GLOSSARY", "Hand Pass", "Directing the puck to a teammate with the hand. " + body].join("\n"),
+    ["1 GENERAL", body, "2 FACILITIES", body, "3 TEAMS", body, "4 GAME OFFICIALS", body].join("\n"),
+    ["6 PENALTIES", "6.1 Minor Penalties", body.repeat(2), "6.2 Major Penalties", body.repeat(2)].join("\n"),
+    ["9.3 Final positioning", body.repeat(2), "11 BLOOD RULE", "Any player who causes another player to bleed " + body].join("\n"),
+    ["Annex B", "Penalty Signals", "Boarding", "Strike the clenched fist of one hand into the open palm. " + body].join("\n"),
+  ];
+  const res = splitRulebook({ sport: "inline-hockey", source: aus.name, kind: "rules", headings: aus.headings, pages, firstPage: aus.firstPage });
+  const by = (ref: string) => res.chunks.find((c) => c.ref === ref);
+  assert.equal(by("Glossary")?.title, "Glossary");
+  assert.equal(by("Rule 6.1")?.title, "Penalties");
+  assert.equal(by("Rule 11")?.title, "Blood Rule");
+  assert.ok(!by("Rule 9.3")?.text.includes("bleed"), "the blood rule isn't glued onto 9.3");
+  assert.equal(by("Annex B")?.title, "Penalty Signals");
+  assert.ok(!by("Rule 11")?.text.includes("clenched fist"), "the annex isn't glued onto rule 11");
+});
