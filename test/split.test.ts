@@ -171,3 +171,33 @@ test("inline hockey: glossary, top-level rules and annexes get their own chunks"
   assert.equal(by("Annex B")?.title, "Penalty Signals");
   assert.ok(!by("Rule 11")?.text.includes("clenched fist"), "the annex isn't glued onto rule 11");
 });
+
+test("list items keep their own lines", () => {
+  const aus = SPORTS.find((s) => s.id === "inline-hockey")!.docs[0];
+  const pages = [
+    "cover", "contents", "contents", "contents",
+    ["1 GENERAL", "x".repeat(70), "2 FACILITIES", "x".repeat(70), "3 TEAMS", "x".repeat(70), "4 OFFICIALS", "x".repeat(70)].join("\n"),
+    [
+      "6 PENALTIES",
+      "6.4.20 Handling Puck with Hand",
+      "A.",
+      "A Minor Penalty shall be imposed on a player who closes the hand",
+      "on the puck.",
+      "B. A player may bat the puck with an open hand and play is not",
+      "stopped unless it was directed to a team-",
+      "mate.",
+      "• charges",
+      "(c) trips",
+      "NOTE: The object of this rule is continuous action.",
+    ].join("\n"),
+  ];
+  const res = splitRulebook({ sport: "inline-hockey", source: aus.name, kind: "rules", headings: aus.headings, pages, firstPage: aus.firstPage });
+  const text = res.chunks.find((c) => c.ref === "Rule 6.4.20")!.text;
+  assert.deepEqual(text.split("\n"), [
+    "A. A Minor Penalty shall be imposed on a player who closes the hand on the puck.",
+    "B. A player may bat the puck with an open hand and play is not stopped unless it was directed to a teammate.",
+    "• charges",
+    "(c) trips",
+    "NOTE: The object of this rule is continuous action.",
+  ]);
+});

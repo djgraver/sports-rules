@@ -120,7 +120,7 @@ for (const sport of SPORTS) {
     previous &&
     previous.documents.length === documents.length &&
     previous.documents.every((d, i) => d.sha256 === documents[i].sha256) &&
-    previous.chunks.length === chunks.length;
+    JSON.stringify(previous.chunks) === JSON.stringify(chunks);
   if (unchanged) {
     console.log("  unchanged since last ingest");
     continue;
