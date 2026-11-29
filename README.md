@@ -2,13 +2,17 @@
 
 Plain-language answers to rules questions for amateur sport in Australia, grounded in the official rulebooks.
 
-A fast rule lookup. Type a word or a rule number and results appear as you type:
+A fast rule lookup built for a phone. The search box is pinned to the top of the screen, so the keyboard never covers it, and suggestions drop down as you type:
 
-- rule **headings** that contain every word come first, then headings with most of the words, then rules whose **text** mentions them,
+- the words as an exact **phrase** come first ("hand pass" also matches "hand-pass" and "hand passes"), headings before rule text,
+- then headings with every word, then rule text with every word close together,
+- rules that share only one word of a multi-word search are left out, because single words like "hand" or "pass" are too common to help,
 - a rule number (`6.4.20`, `Law 12`, `Art. 25`) jumps straight to that rule,
-- each result shows the matching words highlighted and links to the page in the official PDF.
+- tap a suggestion to open that rule, or press Search for the full list with snippets and links to the page in the official PDF.
 
-There's also a browsable list of **common calls**: pre-written grey-area situations with the rules that apply, both readings and a best call. An optional written AI answer is available with the user's own paid Anthropic API key.
+The sport and the optional API key live behind the **settings cog**. The app remembers the sport on each device.
+
+The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. An optional written AI answer is available with the user's own paid Anthropic API key.
 
 Everything except the optional AI answer runs in the browser with no account or key.
 
@@ -31,8 +35,8 @@ Source URLs and heading patterns live in [`lib/sources.ts`](lib/sources.ts).
 ## How it works
 
 1. **Ingest** (`npm run ingest`): downloads each PDF from the governing body, extracts text with `pdftotext`, and splits it into numbered rule sections (`lib/split.ts`). The results (original PDFs, full plain text and parsed `rules/<sport>.json`) are stored in the private `djgraver/sports-rules-data` repo, whose own workflow runs this code and checks for new editions monthly.
-2. **Common calls**: hand-written in the data repo as `scenarios/<sport>.json` (see `Scenario` in `lib/types.ts`). Every rule a scenario cites was checked against the parsed rulebook text.
-3. **Search** (`lib/search.ts`): BM25 keyword search (MiniSearch) over the rule sections and the common calls, run in the browser. Common calls need at least two matching words, so unrelated cards don't show.
+2. **Common calls**: hand-written in the data repo as `scenarios/<sport>.json` (see `Scenario` in `lib/types.ts`), each with `spot`: plain-language cues for recognising the situation on the field. Every rule a scenario cites was checked against the parsed rulebook text.
+3. **Search** (`lib/search.ts`): phrase matching plus BM25 keyword search (MiniSearch) over the rule sections, run in the browser.
 4. **Optional AI answer** (`lib/answer.ts`): called from the browser with the user's own Anthropic API key (entered under Settings, stored only in that browser). Without a key the app still searches the rules. Claude first rewrites the question into rulebook vocabulary ("keeper" → "goalkeeper", "back pass" → "deliberately kicked by a team-mate"), the app searches with those terms, then Claude writes the answer from the matching rules only, citing rule numbers.
 
 ## Running locally

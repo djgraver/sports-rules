@@ -116,3 +116,47 @@ input[type="search"] { font-size: 1.05rem; padding: 12px; }
 .hit-text { margin: 6px 0 4px; font-size: 0.93rem; line-height: 1.45; }
 .hit-meta { margin: 0; font-size: 0.8rem; }
 mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* v2.3: search bar pinned to the top so the keyboard never hides it. */
+main { padding-top: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  margin: 0 -16px 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.searchrow { display: flex; gap: 8px; align-items: center; }
+.searchrow input[type="search"] { flex: 1; min-width: 0; font-size: 1.05rem; padding: 12px; background: var(--card); }
+.iconbtn {
+  flex: none; width: 46px; height: 46px; margin: 0; padding: 0; display: grid; place-items: center;
+  background: var(--card); color: var(--accent); border: 1px solid var(--border); border-radius: 8px;
+}
+.subrow { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.chip {
+  width: auto; margin: 0; padding: 6px 12px; font-size: 0.9rem; font-weight: 600;
+  background: var(--card); color: var(--accent); border: 1px solid var(--border); border-radius: 999px;
+}
+.chip.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.suggest {
+  list-style: none; margin: 6px 0 0; padding: 4px 0; max-height: 60vh; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.suggest button {
+  display: flex; gap: 10px; align-items: baseline; width: 100%; margin: 0; padding: 10px 12px;
+  background: none; color: inherit; font-weight: 400; text-align: left; border-radius: 0;
+}
+.suggest li + li button { border-top: 1px solid var(--border); }
+.suggest-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.suggest .suggest-all { color: var(--accent); font-weight: 600; justify-content: center; }
+.suggest-empty { padding: 10px 12px; }
+.intro { margin: 4px 0 12px; }
+.calls { list-style: none; margin: 0; padding: 0; }
+.call {
+  display: block; width: 100%; margin: 0 0 10px; text-align: left; color: inherit; font-weight: 400;
+}
+.call-title { display: block; font-weight: 700; color: var(--accent); }
+.call-spot { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--muted); }
+.back { margin: 4px 0 12px; }
+.settings label:first-child { margin-top: 0; }
+.suggest-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hit { scroll-margin-top: 130px; }

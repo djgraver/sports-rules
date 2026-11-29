@@ -28,10 +28,6 @@ function sportOptions(): SportOption[] {
 export default function Home() {
   return (
     <main>
-      <header>
-        <h1>Rules Ref</h1>
-        <p>Look up the official rules fast. Type a word or a rule number; rule headings come first.</p>
-      </header>
       <Ask sports={sportOptions()} defaultSport={DEFAULT_SPORT} basePath={process.env.NEXT_PUBLIC_BASE_PATH ?? ""} />
       <footer>
         Rulebooks are the property of their governing bodies and are linked from their official sites. Answers are a guide for amateur sport, not an official ruling. Your competition&apos;s by-laws take precedence.

@@ -76,3 +76,36 @@ test("filler words don't match everything", () => {
   };
   assert.deepEqual(lookup(buildIndex(file), "is it a"), []);
 });
+
+test("a two-word search puts the exact phrase first and drops rules with only one of the words", () => {
+  const file: SportIndexFile = {
+    sport: "soccer", generatedAt: "", documents: [],
+    chunks: [
+      chunk("a", "Rule 1", "Passing", "a pass may be made with the stick. A player may not use a hand to stop the puck in the air"),
+      chunk("b", "Rule 2", "Handling", "a hand pass in the attacking zone results in a face-off at centre"),
+      chunk("c", "Rule 3", "Face-offs", "after a pass the hand of the linesman goes up"),
+      chunk("d", "Rule 4", "Hand", "closing the hand on the puck is a minor penalty"),
+      chunk("e", "Rule 5", "Hand Passes", "directing the puck to a teammate"),
+    ],
+  };
+  const loaded = buildIndex(file);
+  const res = lookup(loaded, "hand pass").map((c) => c.ref);
+  assert.deepEqual(res.slice(0, 2), ["Rule 5", "Rule 2"]);
+  assert.ok(!res.includes("Rule 4"), "one word only");
+  // While typing, the last word can be unfinished.
+  assert.equal(lookup(loaded, "hand pa", 20, true)[0].ref, "Rule 5");
+});
+
+test("phrases match plurals and hyphens", () => {
+  const file: SportIndexFile = {
+    sport: "soccer", generatedAt: "", documents: [],
+    chunks: [
+      chunk("a", "Rule 1", "General", "penalties are served in the box"),
+      chunk("b", "Rule 2", "Delayed Penalties", "when a penalty is delayed the referee raises an arm"),
+      chunk("c", "Rule 3", "Sticks", "high-sticking the puck stops play"),
+    ],
+  };
+  const loaded = buildIndex(file);
+  assert.equal(lookup(loaded, "delayed penalty")[0].ref, "Rule 2");
+  assert.equal(lookup(loaded, "high stick")[0].ref, "Rule 3");
+});

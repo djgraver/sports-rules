@@ -78,31 +78,113 @@ function lookupRef(loaded: LoadedSport, q: string): RuleChunk[] | null {
   });
 }
 
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const FILLER = "a|an|the|of|on|in|to|by|with|from|into|its|their|his|her";
+
+/** A word with its common endings: "penalty" matches "penalties", "charge" matches "charging". */
+function inflect(w: string): string {
+  const ends = "(?:s|es|ed|ing|er|ers)?";
+  if (/ies$/.test(w)) return `${esc(w.slice(0, -3))}(?:y|ies)`;
+  if (/[^aeiou]y$/.test(w)) return `${esc(w.slice(0, -1))}(?:y|ies|ied)`;
+  if (/e$/.test(w)) return `${esc(w.slice(0, -1))}(?:e|es|ed|ing|er|ers)`;
+  if (/[^s]s$/.test(w)) return `${esc(w.slice(0, -1))}${ends}`;
+  return `${esc(w)}${ends}`;
+}
+
+/** One word of a phrase, with its synonyms. While typing, the last word may be unfinished. */
+function wordPattern(t: string, partial: boolean): string {
+  const words = [t, ...(SYNONYMS[t] ?? [])].filter((w) => /^[a-z0-9]+$/.test(w));
+  return `(?:${words.map((w) => (partial ? `${esc(w)}[a-z]*` : inflect(w))).join("|")})`;
+}
+
+/**
+ * The words as a phrase, in order: "hand pass" matches "hand pass", "hand-pass", "handpass",
+ * "hand passes", and allows a filler word or two between ("goalie crease" → "goalie in the crease").
+ * While typing, the last word can be unfinished.
+ */
+export function phraseRegex(terms: string[], lastPartial = false): RegExp {
+  const gap = `(?:[\\s\\-/]+(?:${FILLER})){0,2}[\\s\\-/]*`;
+  const body = terms.map((t, i) => wordPattern(t, lastPartial && i === terms.length - 1)).join(gap);
+  return new RegExp(`\\b${body}\\b`, "gi");
+}
+
+/** True when every word appears within a few words of the others. */
+function near(text: string, terms: string[], window = 8): boolean {
+  const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  const matchers = terms.map((t) => {
+    const alts = [t, ...(SYNONYMS[t] ?? [])];
+    return (w: string) => alts.some((a) => (a.length >= 4 ? w.startsWith(a) : w === a || w === a + "s"));
+  });
+  const last = terms.map(() => -Infinity);
+  for (let i = 0; i < words.length; i++) {
+    matchers.forEach((m, k) => m(words[i]) && (last[k] = i));
+    if (Math.max(...last) - Math.min(...last) <= window) return true;
+  }
+  return false;
+}
+
 /**
  * Quick lookup for one query. Results come in tiers:
- * headings containing every word, then headings containing at least half of them,
- * then rule text containing every word, then rule text containing some.
- * Typing a rule number ("6.4.20", "Law 12") jumps straight to that rule.
+ *   1. rule headings containing the words as a phrase ("hand pass")
+ *   2. rule text containing the phrase, most mentions first
+ *   3. headings containing every word
+ *   4. rule text with every word close together
+ *   5. rule text with every word anywhere, only to fill a short list
+ * Rules that share just one word of a multi-word search are left out: "hand" and "pass"
+ * on their own are too common to be useful. Typing a rule number ("6.4.20", "Law 12")
+ * jumps straight to that rule. Pass `typing` while the user is mid-word.
  */
-export function lookup(loaded: LoadedSport, q: string, limit = 20): RuleChunk[] {
+export function lookup(loaded: LoadedSport, q: string, limit = 20, typing = false): RuleChunk[] {
+  const res = lookupOnce(loaded, q, limit, typing);
+  if (res.length) return res;
+  // Everyday phrases the rulebooks never use: try the rulebook's own wording.
+  const lower = q.toLowerCase();
+  const alt = Object.entries(PHRASES).find(([k]) => lower.includes(k));
+  return alt ? lookupOnce(loaded, lower.replace(alt[0], alt[1]), limit, false) : res;
+}
+
+const PHRASES: Record<string, string> = {
+  "back pass": "deliberately kicked",
+  "backpass": "deliberately kicked",
+  "hand ball": "handball",
+};
+
+function lookupOnce(loaded: LoadedSport, q: string, limit: number, typing: boolean): RuleChunk[] {
   const byRef = lookupRef(loaded, q);
   if (byRef?.length) return dedupe(loaded, byRef).slice(0, limit);
   const terms = queryTerms(q);
   if (!terms.length) return [];
-  const all = { combineWith: "AND", queries: terms.map(termQuery) } as const;
-  const some = { combineWith: "OR", queries: terms.map(termQuery) } as const;
-  const half = Math.ceil(terms.length / 2);
-  const ranked: string[] = [];
-  const add = (results: { id: unknown }[]) => results.forEach((r) => ranked.push(String(r.id)));
+  const chunks = loaded.file.chunks;
+  const ranked: RuleChunk[] = [];
+  const add = (cs: (RuleChunk | undefined)[]) => cs.forEach((c) => c && ranked.push(c));
   // MiniSearch accepts nested query objects; its types only describe the top level.
   type Q = Parameters<LoadedSport["body"]["search"]>[0];
-  add(loaded.headings.search(all as unknown as Q));
-  if (terms.length > 1) add(loaded.headings.search(some as unknown as Q).filter((r) => new Set(r.queryTerms).size >= half));
-  add(loaded.body.search(all as unknown as Q));
-  if (terms.length > 1) add(loaded.body.search(some as unknown as Q));
+  const all = { combineWith: "AND", queries: terms.map(termQuery) } as unknown as Q;
+  const ids = (rs: { id: unknown }[]) => rs.map((r) => loaded.byId.get(String(r.id)));
+
+  if (terms.length > 1) {
+    const rx = phraseRegex(terms, typing && !/\s$/.test(q));
+    const count = (s: string) => s.match(rx)?.length ?? 0;
+    add(chunks.filter((c) => count(`${c.section} ${c.title}`) > 0));
+    add(
+      chunks
+        .map((c) => ({ c, n: count(c.text) }))
+        .filter((x) => x.n > 0)
+        .sort((a, b) => b.n - a.n)
+        .map((x) => x.c),
+    );
+    add(ids(loaded.headings.search(all)));
+    const body = ids(loaded.body.search(all)).filter((c): c is RuleChunk => !!c);
+    const close = body.filter((c) => near(c.text, terms));
+    add(close);
+    const fill = Math.max(0, 8 - new Set(ranked.map((c) => c.id)).size);
+    add(body.filter((c) => !close.includes(c)).slice(0, fill));
+  } else {
+    add(ids(loaded.headings.search(all)));
+    add(ids(loaded.body.search(all)));
+  }
   const seen = new Set<string>();
-  const chunks = ranked.filter((id) => !seen.has(id) && seen.add(id)).map((id) => loaded.byId.get(id)!);
-  return dedupe(loaded, chunks).slice(0, limit);
+  return dedupe(loaded, ranked.filter((c) => !seen.has(c.id) && seen.add(c.id))).slice(0, limit);
 }
 
 /**
