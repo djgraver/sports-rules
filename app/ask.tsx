@@ -12,7 +12,7 @@ export interface SportOption {
   name: string;
   governingBodies: string;
   loaded: boolean;
-  documents: { name: string; kind: string }[];
+  documents: { name: string; kind: string; pages: number; url: string; note: string }[];
   scenarioCount: number;
 }
 
@@ -187,6 +187,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   return (
     <>
       <div className="topbar">
+        <p className="brand">Rules Ref</p>
         <form
           className="searchrow"
           role="search"
@@ -280,21 +281,29 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
               </option>
             ))}
           </select>
-          <p className="muted">{current.governingBodies}. The app remembers your choice on this device.</p>
+          <p className="muted">The app remembers your choice on this device.</p>
 
-          <label htmlFor="key">Optional: AI answers (paid)</label>
-          <input
-            id="key"
-            type="password"
-            autoComplete="off"
-            placeholder="Anthropic API key, sk-ant-…"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value.trim())}
-            onBlur={() => store(KEY_STORAGE, apiKey)}
-          />
+          <h3 className="set-h">Rulebooks used</h3>
+          <ul className="books">
+            {current.documents.map((d) => (
+              <li key={d.name}>
+                <a href={d.url} target="_blank" rel="noreferrer">
+                  {d.name}
+                </a>
+                <span className="muted"> · {d.pages} pages</span>
+                {d.note && <p className="muted">{d.note}</p>}
+              </li>
+            ))}
+          </ul>
+          <h3 className="set-h">How the app uses them</h3>
           <p className="muted">
-            Paste an Anthropic API key to get a written answer about a situation. Anthropic bills each question to your key. It is
-            stored only in this browser. Everything else works without it.
+            The rule text is copied word for word from each official PDF. Nothing is reworded or summarised. The app splits it
+            into numbered rules so you can search it, and removes page headers, footers and the contents pages. Each result links
+            to its page in the official PDF.
+          </p>
+          <p className="muted">
+            The common calls are written for this app in plain language and cite these rules. Your competition&apos;s by-laws can
+            change the rules, and they take precedence.
           </p>
           <button type="button" onClick={() => setShowSettings(false)}>
             Done

@@ -19,7 +19,11 @@ function sportOptions(): SportOption[] {
       name: s.name,
       governingBodies: s.governingBodies,
       loaded: !!data?.chunks.length,
-      documents: data?.documents.map((d) => ({ name: d.source, kind: d.kind })) ?? [],
+      documents:
+        data?.documents.map((d) => {
+          const src = s.docs.find((x) => x.name === d.source);
+          return { name: d.source, kind: d.kind, pages: d.pages, url: src?.officialPage ?? d.url, note: src?.note ?? "" };
+        }) ?? [],
       scenarioCount: scenarioCount(s.id),
     };
   });

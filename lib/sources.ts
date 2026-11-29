@@ -48,6 +48,8 @@ export interface SourceDoc {
   urls: string[];
   /** Human-facing page to open the official document. */
   officialPage: string;
+  /** Shown in Settings: anything specific about how this book is used in the app. */
+  note?: string;
   headings: HeadingRules;
   /** Skip pages before this (cover, contents, foreword). 1-based. */
   firstPage?: number;
@@ -133,6 +135,7 @@ export const SPORTS: Sport[] = [
           "https://static.fisg.it/wp-content/uploads/2026/07/20125550/2026-27_iihf_rule_book_compressed.pdf",
         ],
         officialPage: "https://www.iihf.com/en/statichub/4719/rules-and-regulations",
+        note: "The official IIHF book, from a copy hosted by an IIHF member federation.",
         headings: {
           rule: /^RULE\s+(\d{1,3})\.?\s*(?:[-–—|:]\s*)?(.{0,80})$/i,
           section: /^(\d{1,3}\.\d{1,2})\.?\s+([A-Z].{2,80})$/,
@@ -155,6 +158,7 @@ export const SPORTS: Sport[] = [
         kind: "rules",
         urls: ["https://www.skateaustralia.org.au/_files/ugd/0a3a54_680c6ed0c9d9498886b18599fdb5714c.pdf"],
         officialPage: "https://www.skateaustralia.org.au/inline-hockey",
+        note: "Australia’s version of the World Skate rules, with unclear rules reworded and Australia-only rules boxed. Where both books say the same thing, the app shows this wording. The penalty index table at the back (Annex C) is left out.",
         // Pages 1-4 are the cover and contents. Annex C (page 53 on) is a penalty index table.
         firstPage: 5,
         lastPage: 52,
@@ -174,6 +178,7 @@ export const SPORTS: Sport[] = [
         kind: "rules",
         urls: ["https://www.worldskate.org/inline-hockey/about/regulations.html?download=9047:inline-hockey-rulebook-2027"],
         officialPage: "https://www.worldskate.org/inline-hockey/about/regulations.html",
+        note: "The international book the Australian one is adapted from. Shown only where its wording differs, cited as World Skate. The penalty index table (Annex C) is left out.",
         // Pages 1-5 are the cover and contents. Annex C (page 80 on) is a penalty index table.
         firstPage: 6,
         lastPage: 79,
@@ -220,6 +225,7 @@ export const SPORTS: Sport[] = [
         kind: "rules",
         urls: ["https://netballhamilton.org.nz/media/1997/world-netball-rules-book-2024.pdf"],
         officialPage: "https://netball.com.au/rules-netball",
+        note: "World Netball sells the current edition, so this is a member association’s published copy of the 2024 edition.",
         headings: {
           rule: /^RULE\s+(\d{1,2})\s*:\s*(.{2,80})$/,
           clause: /^(\d{1,2})\.(?:\s+(.*))?$/,
@@ -252,6 +258,7 @@ export const SPORTS: Sport[] = [
         kind: "casebook",
         urls: ["https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-obri-v10a.pdf"],
         officialPage: "https://refereeing.fiba.basketball/en/rules",
+        note: "Official rulings on specific situations. These show as \"official ruling\" in results.",
         headings: {
           rule: /^Art(?:icle|\.)\s*(\d{1,2})\.?\s*(?:[-–—:]\s*)?(.{0,80})$/i,
           section: /^(\d{1,2}-\d{1,3})\s+(.{2,80})$/,
