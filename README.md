@@ -57,6 +57,17 @@ The app is a static site deployed to GitHub Pages by `.github/workflows/pages.ym
 
  The site is then at `https://<user>.github.io/sports-rules/` and can be added to a phone's home screen or wrapped with Hermit.
 
+## Installing and offline use
+
+Rules Ref is a Progressive Web App:
+
+- **iPhone/iPad**: open the site in Safari, tap **Share → Add to Home Screen**. It opens full screen with its own icon.
+- **Android/desktop Chrome**: use **Install app** from the menu or address bar.
+
+After the first visit the whole app works offline, including every sport's rulebook and common calls (about 4 MB, cached once). `scripts/build-sw.mjs` runs after `next build` and writes `out/sw.js` (from `scripts/sw-template.js`) with a list of every file in the export and a version hash of their contents. Each deploy with new code or new rule data gets a new version: the app fetches it in the background and uses it on the next launch. The optional AI answer always needs a connection.
+
+Icons: `public/icon-*.png` (manifest), `app/apple-icon.png` (iOS home screen), `app/icon.svg` (browser tab).
+
 ## Copyright
 
 The rulebooks are copyrighted by their governing bodies (IFAB, IIHF, World Skate, MCC). This project is intended for personal and club use. The app links to the official PDFs and quotes only the passages relevant to each answer. Check each body's terms before making it public.
