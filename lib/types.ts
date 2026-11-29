@@ -40,6 +40,8 @@ export interface Scenario {
   situation: string;
   /** What to look for on the field to recognise this situation, in plain language. */
   spot?: string[];
+  /** The call to make, in one line: "Rule 6.4.20 A · Closing hand on the puck · minor penalty". */
+  call?: string;
   tags: string[];
   /** Rules that apply, with a plain-language summary of what each says. */
   rules: { ref: string; says: string }[];
