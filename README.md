@@ -10,9 +10,9 @@ A fast rule lookup built for a phone. The search box is pinned to the top of the
 - a rule number (`6.4.20`, `Law 12`, `Art. 25`) jumps straight to that rule,
 - tap a suggestion to open that rule, or press Search for the full list with snippets and links to the page in the official PDF.
 
-The sport and the optional API key live behind the **settings cog**. The app remembers the sport on each device.
+The sport lives behind the **settings cog**, along with the rulebooks in use (title, edition and year) and how the app adapts them. The app remembers the sport on each device. A slim "Rules Ref" heading sits above the search box.
 
-The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. An optional written AI answer is available with the user's own paid Anthropic API key.
+The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. The optional AI answer code (`lib/answer.ts`) is parked: Settings no longer shows the API key field.
 
 Everything except the optional AI answer runs in the browser with no account or key.
 
