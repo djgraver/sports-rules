@@ -28,6 +28,14 @@ export interface HeadingRules {
   implicitRules?: boolean;
   /** Running header/footer to drop, tested against the line with all whitespace removed. */
   footer?: RegExp;
+  /**
+   * Un-numbered parts of the book (e.g. "GLOSSARY", "Annex B") that start their own chunk,
+   * so their text isn't glued onto the rule printed before them. Group 1 = the name, used as the ref.
+   * An "Annex"/"Appendix" takes its title from the next line ("Penalty Signals").
+   */
+  named?: RegExp;
+  /** Rule titles printed in capitals ("BLOOD RULE") are stored in title case ("Blood Rule"). */
+  capsTitles?: boolean;
   /** Prefix for refs, e.g. "Law" or "Rule". */
   refPrefix: string;
 }
@@ -147,11 +155,16 @@ export const SPORTS: Sport[] = [
         kind: "rules",
         urls: ["https://www.skateaustralia.org.au/_files/ugd/0a3a54_680c6ed0c9d9498886b18599fdb5714c.pdf"],
         officialPage: "https://www.skateaustralia.org.au/inline-hockey",
-        // Annex C (page 53 on) is a penalty index table.
+        // Pages 1-4 are the cover and contents. Annex C (page 53 on) is a penalty index table.
+        firstPage: 5,
         lastPage: 52,
         headings: {
+          // Top-level headings are printed in capitals: "6 PENALTIES", "11 BLOOD RULE".
+          rule: /^(\d{1,2})\s+([A-Z][A-Z ]{3,60})$/,
+          capsTitles: true,
           section: /^(\d{1,2}\.\d{1,2}(?:\.\d{1,2})?)\.?\s+([A-Z].{2,80})$/,
           implicitRules: true,
+          named: /^(TERMINOLOGY|GLOSSARY|Annex [A-Z])$/,
           footer: /^INLINEHOCKEYAUSTRALIA/i,
           refPrefix: "Rule",
         },
@@ -161,11 +174,13 @@ export const SPORTS: Sport[] = [
         kind: "rules",
         urls: ["https://www.worldskate.org/inline-hockey/about/regulations.html?download=9047:inline-hockey-rulebook-2027"],
         officialPage: "https://www.worldskate.org/inline-hockey/about/regulations.html",
-        // Annex C (page 80 on) is a penalty index table.
+        // Pages 1-5 are the cover and contents. Annex C (page 80 on) is a penalty index table.
+        firstPage: 6,
         lastPage: 79,
         headings: {
           section: /^(\d{1,2}\.\d{1,2}(?:\.\d{1,2})?)\.?\s+([A-Z].{2,80})$/,
           implicitRules: true,
+          named: /^(TERMINOLOGY|GLOSSARY|Annex [A-Z])$/,
           footer: /^RULEBOOKINLINEHOCKEY|^WORLDSKATE$/i,
           refPrefix: "World Skate",
         },

@@ -32,6 +32,14 @@ function norm(s: string): string {
     .trim();
 }
 
+/** "BLOOD RULE" → "Blood Rule"; leaves mixed-case text alone apart from the first letter. */
+function titleCase(s: string): string {
+  if (s !== s.toUpperCase()) return s.charAt(0).toUpperCase() + s.slice(1);
+  return s.toLowerCase().replace(/\b([a-z])([a-z]*)/g, (w, a: string, b: string) =>
+    ["and", "of", "the", "in", "on", "or", "to", "a"].includes(w) ? w : a.toUpperCase() + b,
+  ).replace(/^./, (c) => c.toUpperCase());
+}
+
 function slug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
@@ -92,7 +100,8 @@ export function splitRulebook(input: SplitInput): SplitResult {
   const seen = new Map<string, number>();
   let rulesFound = 0;
 
-  let rule: { num: string; title: string } | null = null;
+  /** `label` is set for named parts (Glossary, Annex B), which are cited by name, not number. */
+  let rule: { num: string; title: string; label?: string } | null = null;
   let section: { num: string; title: string } | null = null;
   let buf: string[] = [];
   let startPage = input.firstPage ?? 1;
@@ -131,7 +140,9 @@ export function splitRulebook(input: SplitInput): SplitResult {
     const text = cleanText(buf);
     buf = [];
     if (!rule || text.length < MIN_CHARS) return;
-    const ref = section
+    const ref = rule.label
+      ? rule.label
+      : section
       ? `${headings.refPrefix} ${isCompound(section.num) ? section.num : `${rule.num}.${section.num}`}`
       : `${headings.refPrefix} ${rule.num}`;
     const base = `${sport}-${slug(ref)}`;
@@ -144,7 +155,7 @@ export function splitRulebook(input: SplitInput): SplitResult {
         source,
         kind,
         ref,
-        title: rule.title || section?.title || "",
+        title: rule.title || section?.title || rule.label || "",
         section: section?.title ?? "",
         page: startPage,
         text: part,
@@ -168,6 +179,18 @@ export function splitRulebook(input: SplitInput): SplitResult {
         }
       }
 
+      const named = headings.named && line.match(headings.named);
+      if (named) {
+        flush();
+        const label = titleCase(named[1]);
+        rule = { num: label, title: "", label };
+        section = null;
+        subheading = "";
+        startPage = pageNo;
+        pendingRuleTitle = /^(annex|appendix)\b/i.test(label);
+        continue;
+      }
+
       let newRule: { num: string; title: string } | null = null;
       if (headings.knownTitles) {
         newRule = matchKnownTitle(line, headings.knownTitles);
@@ -180,7 +203,10 @@ export function splitRulebook(input: SplitInput): SplitResult {
       }
       if (!newRule && headings.rule) {
         const m = line.match(headings.rule);
-        if (m) newRule = { num: m[1], title: (m[2] ?? "").trim() };
+        if (m) {
+          const title = (m[2] ?? "").trim();
+          newRule = { num: m[1], title: headings.capsTitles && title === title.toUpperCase() ? titleCase(title) : title };
+        }
       }
       if (newRule) {
         // Running page headers repeat the current rule's title: treat as noise.
@@ -230,7 +256,7 @@ export function splitRulebook(input: SplitInput): SplitResult {
       }
 
       if (rule && pendingRuleTitle && line.length <= 80 && /^[A-Z]/.test(line) && buf.length === 0) {
-        rule.title = line;
+        rule.title = rule.label && line === line.toUpperCase() ? titleCase(line) : line;
         pendingRuleTitle = false;
         continue;
       }
