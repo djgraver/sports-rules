@@ -62,6 +62,50 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   const input = useRef<HTMLInputElement>(null);
   const current = sports.find((s) => s.id === sport)!;
 
+  // Android's back button (and swipe-back) walks the browser history. Each open layer
+  // (a common call, the settings panel, the common calls list, search results) gets a
+  // history entry, so back closes it. With nothing open, back is swallowed by a guard
+  // entry instead of leaving the app to a blank page.
+  const layers = (picked ? 1 : 0) + (showSettings ? 1 : 0) + (showCalls ? 1 : 0) + (committed && query.trim() ? 1 : 0);
+  const pushed = useRef(0);
+  const ignorePop = useRef(false);
+  const closeTop = useRef<() => boolean>(() => false);
+  closeTop.current = () => {
+    if (picked) setPicked(null);
+    else if (showSettings) setShowSettings(false);
+    else if (showCalls) setShowCalls(false);
+    else if (committed && query.trim()) {
+      setCommitted(false);
+      setQuery("");
+    } else return false;
+    return true;
+  };
+  useEffect(() => {
+    history.replaceState({ ...history.state, rulesRef: "base" }, "");
+    history.pushState({ ...history.state, rulesRef: "guard" }, "");
+    const onPop = () => {
+      if (ignorePop.current) {
+        ignorePop.current = false;
+        return;
+      }
+      if (pushed.current > 0) pushed.current--;
+      if (!closeTop.current()) history.pushState({ ...history.state, rulesRef: "guard" }, "");
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (layers > pushed.current) {
+      for (; pushed.current < layers; pushed.current++) history.pushState({ ...history.state, rulesRef: "layer" }, "");
+    } else if (layers < pushed.current) {
+      // Closed from inside the app (Done, a tab, clearing the search): drop the extra entries.
+      const n = pushed.current - layers;
+      pushed.current = layers;
+      ignorePop.current = true;
+      history.go(-n);
+    }
+  }, [layers]);
+
   // Restore this browser's settings.
   useEffect(() => {
     setApiKey(store(KEY_STORAGE));

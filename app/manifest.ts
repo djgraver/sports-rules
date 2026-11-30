@@ -11,7 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Rules answers for amateur sport, with citations.",
     start_url: "./",
     scope: "./",
-    display: "standalone",
+    // Full screen on Android (no browser bar or status bar); browsers that can't fall back to standalone.
+    display: "fullscreen",
+    display_override: ["fullscreen", "standalone"],
     orientation: "portrait",
     background_color: "#f7f7f5",
     theme_color: "#14532d",
