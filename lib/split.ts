@@ -76,13 +76,31 @@ function splitLong(text: string): string[] {
   return parts;
 }
 
+/** A list item marker: "A.", "b)", "(c)", "(iv)", "2.", "•". */
+const MARKER = /^(?:\(?(?:[a-zA-Z]|[ivxIVX]{2,4}|\d{1,2})[.)]|[•●▪◦■□➢►▬–-])(?=\s|$)/;
+
+/**
+ * Joins a section's lines into text. Wrapped lines are joined with spaces, but each list item
+ * ("A.", "(b)", "2.", "•") and each NOTE starts on a new line, as in the printed book.
+ * A marker printed alone on its line is joined to the text that follows it.
+ */
 function cleanText(lines: string[]): string {
-  return lines
-    .join("\n")
-    .replace(/(\w)-\n(\w)/g, "$1$2") // re-join hyphenated words
-    .replace(/\s*\n\s*/g, " ")
-    .replace(/\s{2,}/g, " ")
-    .trim();
+  const items: string[] = [];
+  let markerOnly = false;
+  for (const raw of lines) {
+    const line = raw.replace(/\s+/g, " ").trim();
+    if (!line) continue;
+    const startsItem = MARKER.test(line) || /^NOTES?\b/.test(line) || /^\d{1,2}(?:\.\d{1,2}){1,3}\s+[A-Z]/.test(line);
+    if (items.length && (!startsItem || markerOnly)) {
+      const prev = items[items.length - 1];
+      // Re-join words hyphenated across lines.
+      items[items.length - 1] = /\w-$/.test(prev) && /^[a-z]/.test(line) ? prev.slice(0, -1) + line : `${prev} ${line}`;
+    } else {
+      items.push(line);
+    }
+    markerOnly = MARKER.test(line) && line.replace(MARKER, "").trim() === "";
+  }
+  return items.join("\n").trim();
 }
 
 /** Remove zero-width characters and lines in other scripts (e.g. the Hindi half of a bilingual edition). */

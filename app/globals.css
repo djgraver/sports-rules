@@ -168,3 +168,5 @@ main { padding-top: 0; }
 .books { margin: 0; padding-left: 18px; }
 .books li { margin: 6px 0; }
 .books p { margin: 2px 0 0; }
+.hit-text.full p { margin: 0 0 6px; }
+.hit-text.full p.li { padding-left: 1.6em; text-indent: -1.6em; }

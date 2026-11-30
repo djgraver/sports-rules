@@ -387,9 +387,19 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
                         {c.section && c.section !== c.title && <span className="muted"> · {c.title}</span>}
                       </span>
                     </button>
-                    <p className="hit-text">
-                      <Highlight text={isOpen ? c.text : snippet(c.text, terms)} terms={terms} />
-                    </p>
+                    {isOpen ? (
+                      <div className="hit-text full">
+                        {c.text.split("\n").map((line, i) => (
+                          <p key={i} className={/^(?:\(?[a-zA-Z0-9]{1,4}[.)]|[•●▪◦■□➢►▬–-])\s/.test(line) ? "li" : undefined}>
+                            <Highlight text={line} terms={terms} />
+                          </p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="hit-text">
+                        <Highlight text={snippet(c.text, terms)} terms={terms} />
+                      </p>
+                    )}
                     <div className="muted hit-meta">
                       {c.kind === "casebook" && <span className="tag">official ruling</span>}
                       {c.source !== primarySource && <span>{c.source} · </span>}
@@ -426,7 +436,7 @@ function snippet(text: string, terms: string[]): string {
   const at = terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0).sort((a, b) => a - b)[0] ?? 0;
   const start = Math.max(0, lower.lastIndexOf(" ", Math.max(0, at - 60)));
   const end = Math.min(text.length, start + 220);
-  return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
+  return `${start > 0 ? "…" : ""}${text.slice(start, end).replace(/\s+/g, " ").trim()}${end < text.length ? "…" : ""}`;
 }
 
 function Highlight({ text, terms }: { text: string; terms: string[] }) {
