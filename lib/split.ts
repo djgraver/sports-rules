@@ -77,7 +77,7 @@ function splitLong(text: string): string[] {
 }
 
 /** A list item marker: "A.", "b)", "(c)", "(iv)", "2.", "•". */
-const MARKER = /^(?:\(?(?:[a-zA-Z]|[ivxIVX]{2,4}|\d{1,2})[.)]|[•●▪◦■□➢►–-])(?=\s|$)/;
+const MARKER = /^(?:\(?(?:[a-zA-Z]|[ivxIVX]{2,4}|\d{1,2})[.)]|[•●▪◦■□➢►▬–-])(?=\s|$)/;
 
 /**
  * Joins a section's lines into text. Wrapped lines are joined with spaces, but each list item

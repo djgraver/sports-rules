@@ -390,7 +390,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
                     {isOpen ? (
                       <div className="hit-text full">
                         {c.text.split("\n").map((line, i) => (
-                          <p key={i} className={/^(?:\(?[a-zA-Z0-9]{1,4}[.)]|[•●▪◦■□➢►–-])\s/.test(line) ? "li" : undefined}>
+                          <p key={i} className={/^(?:\(?[a-zA-Z0-9]{1,4}[.)]|[•●▪◦■□➢►▬–-])\s/.test(line) ? "li" : undefined}>
                             <Highlight text={line} terms={terms} />
                           </p>
                         ))}
