@@ -3,9 +3,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { makeClient, planSearches, streamAnswer } from "@/lib/answer.ts";
+import { loadJson } from "@/lib/offline.ts";
+import { routeHash } from "@/lib/route.ts";
 import { buildIndex, lookup, queryTerms, searchRules, type LoadedSport } from "@/lib/search.ts";
 import { getSport } from "@/lib/sources.ts";
 import type { RuleChunk, Scenario, ScenarioFile, SportIndexFile } from "@/lib/types.ts";
+import { useNav } from "./use-nav.ts";
 
 export interface SportOption {
   id: string;
@@ -44,7 +47,6 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   const firstLoaded = sports.find((s) => s.loaded)?.id ?? sports[0].id;
   const [sport, setSport] = useState(sports.find((s) => s.id === defaultSport && s.loaded) ? defaultSport : firstLoaded);
   const [apiKey, setApiKey] = useState("");
-  const [showSettings, setShowSettings] = useState(false);
   const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState<LoadedSport | null>(null);
   const [results, setResults] = useState<RuleChunk[]>([]);
@@ -56,55 +58,36 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [calls, setCalls] = useState<Scenario[] | null>(null);
-  const [showCalls, setShowCalls] = useState(false);
-  const [picked, setPicked] = useState<Scenario | null>(null);
   const indexes = useRef(new Map<string, LoadedSport>());
   const input = useRef<HTMLInputElement>(null);
   const current = sports.find((s) => s.id === sport)!;
 
-  // Android's back button (and swipe-back) walks the browser history. Each open layer
-  // (a common call, the settings panel, the common calls list, search results) gets a
-  // history entry, so back closes it. With nothing open, back is swallowed by a guard
-  // entry instead of leaving the app to a blank page.
-  const layers = (picked ? 1 : 0) + (showSettings ? 1 : 0) + (showCalls ? 1 : 0) + (committed && query.trim() ? 1 : 0);
-  const pushed = useRef(0);
-  const ignorePop = useRef(false);
-  const closeTop = useRef<() => boolean>(() => false);
-  closeTop.current = () => {
-    if (picked) setPicked(null);
-    else if (showSettings) setShowSettings(false);
-    else if (showCalls) setShowCalls(false);
-    else if (committed && query.trim()) {
-      setCommitted(false);
+  // Screens are hash routes (#/, #/search?q=, #/calls, #/calls/<id>) and the settings panel is a
+  // modal; each one is a history entry, so back (Android's button, swipe-back, or the on-screen
+  // Back button) steps through them without leaving or reloading the app. See use-nav.ts.
+  const nav = useNav();
+  const { route } = nav;
+  const showSettings = nav.modal === "settings";
+  const showCalls = route.screen === "calls" || route.screen === "call";
+  const picked = route.screen === "call" ? (calls?.find((s) => s.id === route.id) ?? null) : null;
+  const toggleSettings = () => (showSettings ? nav.closeModal() : nav.openModal("settings"));
+
+  // Keep the search box in step with the screen being shown (including after back or a reload).
+  const routeKey = routeHash(route);
+  const lastScreen = useRef(route.screen);
+  useEffect(() => {
+    const was = lastScreen.current;
+    lastScreen.current = route.screen;
+    if (route.screen === "search") {
+      setQuery(route.q);
+      setCommitted(true);
+    } else if (route.screen === "home" || ((route.screen === "calls" || route.screen === "call") && was !== "calls" && was !== "call")) {
       setQuery("");
-    } else return false;
-    return true;
-  };
-  useEffect(() => {
-    history.replaceState({ ...history.state, rulesRef: "base" }, "");
-    history.pushState({ ...history.state, rulesRef: "guard" }, "");
-    const onPop = () => {
-      if (ignorePop.current) {
-        ignorePop.current = false;
-        return;
-      }
-      if (pushed.current > 0) pushed.current--;
-      if (!closeTop.current()) history.pushState({ ...history.state, rulesRef: "guard" }, "");
-    };
-    addEventListener("popstate", onPop);
-    return () => removeEventListener("popstate", onPop);
-  }, []);
-  useEffect(() => {
-    if (layers > pushed.current) {
-      for (; pushed.current < layers; pushed.current++) history.pushState({ ...history.state, rulesRef: "layer" }, "");
-    } else if (layers < pushed.current) {
-      // Closed from inside the app (Done, a tab, clearing the search): drop the extra entries.
-      const n = pushed.current - layers;
-      pushed.current = layers;
-      ignorePop.current = true;
-      history.go(-n);
+      setCommitted(false);
     }
-  }, [layers]);
+    if (route.screen === "call") scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeKey]);
 
   // Restore this browser's settings.
   useEffect(() => {
@@ -125,8 +108,6 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
     setAnswer("");
     setConsulted([]);
     setCalls(null);
-    setShowCalls(false);
-    setPicked(null);
     setError("");
     const cached = indexes.current.get(sport);
     if (cached) {
@@ -134,17 +115,14 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
       return;
     }
     if (!current.loaded) return;
-    fetch(`${basePath}/rules/${sport}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Couldn't load that rulebook.");
-        return res.json() as Promise<SportIndexFile>;
-      })
+    // Local first: the network gets 3 seconds, then the copy saved on this device is used.
+    loadJson<SportIndexFile>(`${basePath}/rules/${sport}.json`)
       .then((data) => {
         const idx = buildIndex(data);
         indexes.current.set(sport, idx);
         if (!cancelled) setLoaded(idx);
       })
-      .catch((err: Error) => !cancelled && setError(err.message));
+      .catch(() => !cancelled && setError("Couldn't load that rulebook. Connect to the internet once to download it."));
     return () => {
       cancelled = true;
     };
@@ -157,21 +135,28 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
     return () => clearTimeout(t);
   }, [query, loaded]);
 
-  async function toggleCalls() {
-    setShowSettings(false);
-    if (showCalls) return setShowCalls(false);
-    setPicked(null);
-    setShowCalls(true);
-    if (calls) return;
-    try {
-      const res = await fetch(`${basePath}/scenarios/${sport}.json`);
-      setCalls(res.ok ? ((await res.json()) as ScenarioFile).scenarios : []);
-    } catch {
-      setCalls([]);
-    }
+  // The common calls load whenever their screen is showing (also after a reload on that screen).
+  useEffect(() => {
+    if (!showCalls || calls) return;
+    let cancelled = false;
+    loadJson<ScenarioFile>(`${basePath}/scenarios/${sport}.json`)
+      .then((f) => !cancelled && setCalls(f.scenarios))
+      .catch(() => !cancelled && setCalls([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [showCalls, calls, sport, basePath]);
+
+  function toggleCalls() {
+    if (showCalls) nav.home();
+    else nav.go({ screen: "calls" });
   }
 
   function commit(c?: RuleChunk) {
+    const q = query.trim();
+    if (!q) return;
+    // A new search replaces the results screen rather than stacking on it: back goes to where you were.
+    nav.go({ screen: "search", q }, { replace: route.screen === "search" });
     setCommitted(true);
     setOpen(new Set(c ? [c.id] : []));
     input.current?.blur(); // hide the keyboard so the results can be read
@@ -231,7 +216,17 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   return (
     <>
       <div className="topbar">
-        <p className="brand">Rules Ref</p>
+        <div className="brandrow">
+          {nav.canGoBack && (
+            <button type="button" className="backbtn" onClick={nav.back} aria-label="Back">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Back
+            </button>
+          )}
+          <p className="brand">Rules Ref</p>
+        </div>
         <form
           className="searchrow"
           role="search"
@@ -256,15 +251,17 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
             onChange={(e) => {
               setQuery(e.target.value);
               setCommitted(false);
+              // Clearing the box on the results screen goes back to where the search started.
+              if (!e.target.value.trim() && route.screen === "search") nav.back();
             }}
-            onFocus={() => setShowSettings(false)}
+            onFocus={() => nav.closeModal()}
           />
           <button
             type="button"
             className="iconbtn"
             aria-label="Settings"
             aria-expanded={showSettings}
-            onClick={() => setShowSettings((v) => !v)}
+            onClick={toggleSettings}
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path
@@ -303,7 +300,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
         )}
 
         <div className="subrow">
-          <button type="button" className="chip" onClick={() => setShowSettings((v) => !v)}>
+          <button type="button" className="chip" onClick={toggleSettings}>
             {current.name}
           </button>
           {current.scenarioCount > 0 && (
@@ -349,7 +346,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
             The common calls are written for this app in plain language and cite these rules. Your competition&apos;s by-laws can
             change the rules, and they take precedence.
           </p>
-          <button type="button" onClick={() => setShowSettings(false)}>
+          <button type="button" onClick={nav.closeModal}>
             Done
           </button>
         </section>
@@ -370,7 +367,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
             <ul className="calls">
               {shownCalls.map((s) => (
                 <li key={s.id}>
-                  <button type="button" className="card call" onClick={() => setPicked(s)}>
+                  <button type="button" className="card call" onClick={() => nav.go({ screen: "call", id: s.id })}>
                     <span className="call-title">{s.title}</span>
                     <span className="call-spot">{s.situation}</span>
                     {s.call && <span className="call-line">{s.call}</span>}
@@ -383,7 +380,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
       )}
       {showCalls && picked && (
         <>
-          <button type="button" className="link back" onClick={() => setPicked(null)}>
+          <button type="button" className="link back" onClick={nav.back}>
             ← All common calls
           </button>
           <ScenarioCard s={picked} />

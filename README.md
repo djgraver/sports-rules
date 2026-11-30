@@ -68,7 +68,13 @@ Rules Ref is a Progressive Web App:
 - **iPhone/iPad**: open the site in Safari, tap **Share → Add to Home Screen**. It opens full screen with its own icon.
 - **Android/desktop Chrome**: use **Install app** from the menu or address bar.
 
-After the first visit the whole app works offline, including every sport's rulebook and common calls (about 4 MB, cached once). `scripts/build-sw.mjs` runs after `next build` and writes `out/sw.js` (from `scripts/sw-template.js`) with a list of every file in the export and a version hash of their contents. Each deploy with new code or new rule data gets a new version: the app fetches it in the background and uses it on the next launch. The optional AI answer always needs a connection.
+It is offline first. After the first visit the whole app opens and works with no network, including every sport's rulebook and common calls (about 4 MB, cached once):
+
+- `scripts/build-sw.mjs` runs after `next build` and writes `out/sw.js` (from `scripts/sw-template.js`) with every file in the export precached into a cache named `app-v<version>-<content hash>`. The build fails if `index.html` or the manifest points at a file that isn't in that list, or at another origin.
+- Every page load is answered from the cache straight away; scripts, styles, icons and rule data are cache first. Rule data is also saved in IndexedDB, and any request for it falls back to the local copy after 3 seconds (`lib/offline.ts`).
+- A new deploy downloads in the background and shows **New version ready. Tap to update.**
+
+Navigation is one page with hash routes (`#/`, `#/search?q=…`, `#/calls`, `#/calls/<id>`), so any screen reloads offline. Each screen and the settings panel is a history entry: Android's back button steps back through them and never leaves the app, and an on-screen **Back** covers iPad home-screen apps (`app/use-nav.ts`). The optional AI answer always needs a connection.
 
 Icons: `public/icon-*.png` (manifest), `app/apple-icon.png` (iOS home screen), `app/icon.svg` (browser tab).
 
