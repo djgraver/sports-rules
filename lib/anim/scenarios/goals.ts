@@ -102,7 +102,7 @@ export const inCrease: Variations = [
     verdict: "stoppage",
     tag: "No goal",
     call: "No goal · Attacker in the crease · face-off at centre · Rule 6.4.24 D",
-    why: "Orange is standing in the crease without the puck, and the puck wasn't already in there. A shot that goes in doesn't count.",
+    why: "Orange is standing in the crease without the puck, and the puck wasn't in there yet. The goal doesn't count, even with no contact. If a defender had pushed orange in, it would (Rule 6.4.24 E).",
     length: 4,
     actors: [
       { id: "O", team: "orange", num: 19, path: [[0, 1.5, 1.7], [0.7, 0.72, 0.95], [4, 0.7, 0.92]], from: "rest", keys: [{ t: 0, h: 20, look: "puck", stride: 0, p: [P.stand] }, { t: 1.9, d: 0.4, h: -30, hy: -30 }, { t: 2.3, d: 0.5, top: [0.2, 1.4, 0.35], blade: [-0.3, 2.2, 0.8] }] },
@@ -201,8 +201,8 @@ export const onNet: Variations = [
   {
     title: "Stuck there too long",
     verdict: "stoppage",
-    call: "Whistle, face-off · over 3 seconds · Rule 5.5.9 C",
-    why: "Nobody gets the puck off the net within three seconds, so stop play.",
+    call: "Whistle, face-off at centre · over 3 seconds · Rule 5.5.9 C",
+    why: "Nobody gets the puck off the net within three seconds, so stop play. Orange was attacking and put it there, so the face-off goes to centre.",
     length: 5.8,
     actors: [
       { id: "O", team: "orange", num: 19, path: [[0, 3.4, 5.2], [1.5, 2.6, 3.0], [3, 1.9, 1.6], [5.8, 1.6, 1.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.6, d: 0.6, h: -130, stride: 0.2 }] },
@@ -217,14 +217,14 @@ export const onNet: Variations = [
     ],
     contacts: [{ t: 1.16, at: "puck", label: "Lands on net" }],
     timer: { t: 1.2, to: 4.4, limit: 3, label: "On the net" },
-    whistle: 4.25,
+    whistle: 4.35,
     cam: { dir: 30, up: 22, focus: ["O", "B", "G", "puck"] },
   },
   {
     title: "Wedged in the side netting",
     verdict: "stoppage",
-    call: "Whistle, face-off · Puck stuck in the outside netting · Rule 5.5.9 B",
-    why: "The puck is jammed in the outside of the net and can't be played, so don't wait for a count. Orange put it there.",
+    call: "Whistle, face-off at centre · Puck stuck in the outside netting · Rules 5.5.9 B and 5.5.1 F",
+    why: "The puck is jammed in the outside of the net and can't be played, so don't wait for a count. Orange was attacking and put it there, so the face-off is at centre.",
     length: 4.4,
     actors: [
       { id: "O", team: "orange", num: 19, path: [[0, 5.6, 5.2], [1.0, 4.5, 3.2], [2.2, 3.7, 2.4], [4.4, 3.5, 2.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 0.6, d: 0.4, h: 228, stride: 0 }, ...push(1.15)] },

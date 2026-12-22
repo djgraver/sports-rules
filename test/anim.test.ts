@@ -24,6 +24,17 @@ test("every scene has a blue and an orange player, cues and a contact point insi
   }
 });
 
+test("a penalty is signalled: arm up while the other team has the puck, or a whistle", () => {
+  for (const { name, s } of scenes) {
+    if (s.verdict !== "legal") assert.ok(s.arm !== undefined || s.whistle !== undefined, name);
+    if (s.arm === undefined) continue;
+    assert.ok(s.arm < s.length - 0.5 && s.arm < (s.whistle ?? Infinity), name);
+    // Orange fouls while blue has the puck, so a whistle only follows orange getting it, a freeze or a goal.
+    const last = [...(s.puck ?? [])].filter((k) => k.t <= (s.whistle ?? s.arm!)).at(-1);
+    if (s.whistle !== undefined) assert.ok(!(typeof last?.at === "string" && s.actors.some((a) => a.team === "blue" && a.id === String(last.at).split(".")[0])), `${name}: whistle while blue has the puck`);
+  }
+});
+
 test("bodies hold together: finite positions, bones keep their length, nobody sinks through the floor", () => {
   for (const { name, s } of scenes) {
     const w = new World(s);

@@ -46,6 +46,7 @@ Every inline hockey common call has four short 3D scenes for learning to referee
 - `lib/anim/scenarios/*.ts` holds the scenes: skating paths, pose keys, puck, cues, contacts, the call and why. `lib/anim/index.ts` maps each common call's id to its four scenes, and `lib/anim/ids.ts` lists the ids.
 - `lib/anim/pose.ts` turns a scene into body positions at any moment, `character.ts` and `rink.ts` draw them with three.js, `stage.ts` runs the camera and `overlay.ts` draws the markers.
 - Distances are metres. The goal line is z = 0, the centre line is z = 21.2 and the benches are on the +x side. Heading 0 faces up the floor and 180 faces the goal.
+- `arm` is when the referee's arm goes up for a foul by the team without the puck (Rule 6.3 B). `whistle` then only follows that team gaining control, a freeze or a goal. A foul from behind on a breakaway is a penalty shot (Rule 6.4.35 H), so give the attacker another defender to beat if the scene is meant to be a minor.
 - `test/anim.test.ts` checks every scene, and that every common call has some.
 
 The 3D code loads only when a common call is opened, and is stored for offline use with the rest of the app.

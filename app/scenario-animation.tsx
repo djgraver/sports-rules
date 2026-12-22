@@ -237,6 +237,11 @@ export default function ScenarioAnimation({ id }: { id: string }) {
         <>
           <p className={`anim-call v-${scene.verdict}`}>{scene.call}</p>
           <p className="anim-why">{scene.why}</p>
+          {scene.arm !== undefined && (
+            <p className="muted anim-why">
+              <strong>Arm up first.</strong> Orange isn&apos;t in control of the puck, so put your arm up and let play run. Blow the whistle once orange controls the puck or it&apos;s frozen (Rule 6.3 B).
+            </p>
+          )}
           <h4>What to look for</h4>
           <ol className="anim-cues">
             {scene.cues.map((c, i) => (
