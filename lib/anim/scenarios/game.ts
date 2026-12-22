@@ -84,7 +84,7 @@ export const tooMany: Variations = [
 ];
 
 /** Tripped from behind at time t: the feet stop and the body keeps going. */
-const tripped = (t: number): Key[] => [
+export const tripped = (t: number): Key[] => [
   { t, d: 0.22, p: [P.stumble], stride: 0 },
   { t: t + 0.2, d: 0.4, e: "in", p: [P.prone] },
   { t: t + 1.4, d: 0.7, p: [P.handsAndKnees] },

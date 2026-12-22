@@ -1,4 +1,5 @@
 import type { Variations } from "./types.ts";
+import { hooking, slashing, tripping } from "./scenarios/fouls.ts";
 import { delayedPenalty, injured, tooMany } from "./scenarios/game.ts";
 import { inCrease, kickedIn, onNet } from "./scenarios/goals.ts";
 import { freezeOutside, holdsPuck, netOff, pastCentre } from "./scenarios/goalie.ts";
@@ -8,6 +9,9 @@ import { brokenStick, followThrough, highBat, thrownStick } from "./scenarios/st
 
 /** Animated examples for the inline hockey common calls, by scenario id. */
 export const ANIMATIONS: Record<string, Variations> = {
+  tripping,
+  hooking,
+  slashing,
   "hand-batted-to-teammate": handPass,
   "closing-hand-on-puck": closedHand,
   "kicked-in-goal": kickedIn,
