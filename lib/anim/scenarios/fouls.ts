@@ -2,8 +2,8 @@ import { P, REST } from "../poses.ts";
 import type { Prop, Variations } from "../types.ts";
 import { tripped } from "./game.ts";
 
-/** Blue's stick, dropped at time t and sliding to a stop at (x, z). */
-const looseStick = (t: number, x: number, z: number): Prop => ({ kind: "stick", team: "blue", from: t, keys: [{ t, at: [x + 0.3, 0.45, z - 0.9], rot: [0, 60, 15] }, { t: t + 0.3, at: [x, 0.02, z], rot: [0, 90, 0], arc: true }, { t: t + 0.8, at: [x - 0.15, 0.02, z + 0.4], rot: [0, 112, 0] }] });
+/** Blue's stick, dropped at time t and sliding to a stop at (x, z). dir is 1 up the floor, -1 towards the goal. */
+const looseStick = (t: number, x: number, z: number, dir = 1): Prop => ({ kind: "stick", team: "blue", from: t, keys: [{ t, at: [x + 0.3, 0.45, z - 0.9 * dir], rot: [0, 60, 15] }, { t: t + 0.3, at: [x, 0.02, z], rot: [0, 90, 0], arc: true }, { t: t + 0.8, at: [x - 0.15, 0.02, z + 0.4 * dir], rot: [0, 112, 0] }] });
 
 export const tripping: Variations = [
   {
@@ -53,6 +53,30 @@ export const tripping: Variations = [
     contacts: [{ t: 1.5, at: "O.lf", label: "Leg on skates" }],
     whistle: 2.3,
     cam: { dir: -34, up: 15, focus: ["B", { at: "O", to: 3 }] },
+  },
+  {
+    title: "Diving sweep that misses the puck",
+    verdict: "penalty",
+    call: "Minor penalty · Tripping · Rule 6.4.33 A",
+    why: "Orange dives and swings the stick along the floor. It never gets the puck and takes both of blue's skates.",
+    length: 4.2,
+    actors: [
+      { id: "B", team: "blue", num: 7, path: [[0, 0.4, 14.0], [1.0, 0.5, 10.4], [1.5, 0.5, 8.6], [2.1, 0.5, 6.9], [2.7, 0.5, 6.4], [4.2, 0.5, 6.35]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.35, d: 0.1, h: 180 }, ...tripped(1.5)], stick: { until: 1.75 } },
+      { id: "O", team: "orange", num: 21, path: [[0, -2.2, 14.4], [0.9, -1.2, 11.7], [1.5, -0.6, 10.2], [2.1, -0.3, 9.5], [2.7, -0.2, 9.3], [4.2, -0.2, 9.3]], keys: [
+        { t: 0, h: "v", look: "B", stride: 1 }, { t: 0.95, d: 0.45, e: "in", p: [P.prone], stride: 0, limp: 0.2, onL: 1, top: [0.05, 0.12, 0.85], blade: [-0.75, 0.04, 1.75], h: 148 },
+        { t: 1.34, d: 0.2, e: "in", blade: [0.05, 0.04, 1.98] }, { t: 1.6, d: 0.3, e: "out", blade: [0.6, 0.04, 1.85] }, { t: 2.8, d: 0.7, p: [P.handsAndKnees], onL: 1, onR: 0, top: [0.3, 0.12, 0.5], blade: [0.5, 0.02, 1.65] },
+      ] },
+    ],
+    props: [looseStick(1.75, 0.9, 5.7, -1)],
+    puck: [{ t: 0, at: "B.blade" }, { t: 1.55, at: "B.blade" }, { t: 2.8, at: [1.2, 0.02, 3.4] }, { t: 4.2, at: [1.35, 0.02, 2.6] }],
+    cues: [
+      { t: 0.4, to: 1.05, at: "O.chest", label: "Last-ditch dive", text: "Orange is beaten and leaves their feet. A dive is legal if the stick gets the puck first." },
+      { t: 1.05, to: 1.5, at: "O.blade", label: "Stick sweeps the feet", text: "Follow the blade along the floor. It goes through the skates and the puck never changes direction.", side: "l" },
+      { t: 2.0, to: 3.2, at: "B.feet", label: "Both feet taken", text: "Blue goes straight down because of the stick." },
+    ],
+    contacts: [{ t: 1.5, at: "O.blade", label: "Stick on skates" }],
+    whistle: 2.3,
+    cam: { dir: -70, up: 18, focus: ["B", "O"] },
   },
   {
     title: "Hook-check wins the puck first",
@@ -130,6 +154,31 @@ export const hooking: Variations = [
     contacts: [{ t: 1.5, at: "O.blade", label: "Hook on arm" }],
     whistle: 2.4,
     cam: { dir: 152, up: 16, focus: ["B", "O", { at: "puck", from: 1.9, to: 3.2 }] },
+  },
+  {
+    title: "One-handed tug on the arm",
+    verdict: "penalty",
+    call: "Minor penalty · Hooking · Rule 6.4.23 A",
+    why: "Both are racing to a loose puck. Orange is losing, so the stick hooks blue's arm and turns them off it.",
+    length: 4.2,
+    actors: [
+      { id: "B", team: "blue", num: 7, path: [[0, 0, 3.0], [1.0, 0, 6.4], [1.4, 0, 7.8], [2.0, 0.15, 9.1], [2.6, 0.35, 10.0], [4.2, 0.8, 12.0]], keys: [
+        { t: 0, h: 0, look: "puck", stride: 1 }, { t: 1.44, d: 0.26, e: "out", onR: 0, rh: [-0.55, 1.0, -0.22], curlR: 0.2, palmR: [0, -1, 0], sy: -32, yaw: -12, sp: 6, pitch: 8, sr: 6, stride: 0.3 }, { t: 2.2, d: 0.5, ...REST, stride: 0.6 },
+      ] },
+      { id: "O", team: "orange", num: 21, path: [[0, -1.5, 1.7], [1.0, -1.0, 5.1], [1.4, -0.85, 6.55], [2.0, -0.85, 8.0], [2.6, -1.05, 9.5], [4.2, -1.2, 13.0]], keys: [
+        { t: 0, h: 0, look: "B", stride: 1 }, { t: 1.02, d: 0.36, e: "in", onR: 0, rh: [-0.5, 0.85, 0.05], blade: [0.6, 1.1, 1.3], top: [0.06, 1.12, 0.42], toe: [1, 0, 0], stride: 0.5, sy: -8 },
+        { t: 1.44, d: 0.3, e: "out", blade: [0.5, 1.06, 1.04], top: [0.1, 1.05, 0.2], pitch: 14, sp: 8 }, { t: 2.0, d: 0.5, ...REST, look: "puck", stride: 1 },
+      ] },
+    ],
+    puck: [{ t: 0, at: [-0.4, 0.02, 9.6] }, { t: 2.9, at: "O.blade" }, { t: 4.2, at: "O.blade" }],
+    cues: [
+      { t: 0.3, to: 1.05, at: "B.chest", label: "Blue is ahead", text: "Nobody has the puck yet and blue is going to win the race." },
+      { t: 1.1, to: 1.9, at: "O.blade", label: "Blade round the arm", text: "The stick is up at chest height with one hand on it. It can't be playing the puck." },
+      { t: 1.6, to: 2.5, at: "B.chest", label: "Turned sideways", text: "The shoulder is dragged back and blue loses speed. That's the clue if you didn't see the hook." },
+    ],
+    contacts: [{ t: 1.42, at: "O.blade", label: "Hook on arm" }],
+    whistle: 2.3,
+    cam: { dir: -58, up: 15, focus: ["B", "O"] },
   },
   {
     title: "Stick on stick only",
@@ -237,5 +286,27 @@ export const slashing: Variations = [
     contacts: [{ t: 1.57, at: "O.blade", label: "Stick on goalie" }],
     whistle: 1.75,
     cam: { dir: 48, up: 18, focus: ["G", "O"] },
+  },
+  {
+    title: "Low poke at the puck",
+    verdict: "legal",
+    call: "Play on · Rule 6.4.30 A",
+    why: "The stick stays on the floor, goes to the puck and touches nothing else. That's a good poke check.",
+    length: 4,
+    actors: [
+      { id: "B", team: "blue", num: 7, path: [[0, 0, 3.2], [1.0, 0, 5.6], [1.5, 0, 6.9], [2.3, -0.3, 8.2], [4, -0.6, 9.8]], keys: [{ t: 0, h: 0, look: "puck" }, { t: 1.6, d: 0.4, blade: [-0.2, 0.02, 0.9] }, { t: 2.2, d: 0.5, ...REST, h: -4 }] },
+      { id: "O", team: "orange", num: 21, path: [[0, -0.5, 12.6], [1.0, -0.4, 10.3], [1.5, -0.38, 9.55], [2.2, 0.8, 9.6], [3.2, 2.2, 10.6], [4, 2.7, 12.4]], keys: [
+        { t: 0, h: 180, look: "puck", stride: 0 }, { t: 1.12, d: 0.34, e: "in", p: [P.reach], onR: 0, rh: [-0.45, 0.8, 0.1] }, { t: 1.5, d: 0.2, e: "out", blade: [-0.75, 0.02, 1.4] },
+        { t: 1.9, d: 0.5, ...REST }, { t: 2.0, d: 0.9, h: 15, stride: 1 },
+      ] },
+    ],
+    puck: [{ t: 0, at: "B.blade" }, { t: 1.48, at: "B.blade" }, { t: 2.4, at: [1.9, 0.02, 11.0] }, { t: 3.2, at: "O.blade" }, { t: 4, at: "O.blade" }],
+    cues: [
+      { t: 0.8, to: 1.45, at: "O.blade", label: "Stick stays low", text: "There's no wind-up. The blade never leaves the floor." },
+      { t: 1.55, to: 2.3, at: "B.lh", label: "Hands not touched", text: "Blue still has both hands on the stick and nothing hits the gloves, arms or legs." },
+      { t: 1.9, to: 3.0, at: "puck", label: "Only the puck moves", text: "The stick got the puck and nothing but the puck." },
+    ],
+    contacts: [{ t: 1.48, at: "O.blade", label: "Stick on puck" }],
+    cam: { dir: -56, up: 16, focus: ["B", "O", { at: "puck", from: 1.6 }] },
   },
 ];

@@ -8,9 +8,9 @@ import type { ScenarioFile } from "../lib/types.ts";
 
 const scenes = Object.entries(ANIMATIONS).flatMap(([id, v]) => v.map((s, i) => ({ name: `${id} ${i + 1}`, s })));
 
-test("the list of animated calls matches the scenes, three each", () => {
+test("the list of animated calls matches the scenes: three calls to make, then one play-on", () => {
   assert.deepEqual([...ANIMATED].sort(), Object.keys(ANIMATIONS).sort());
-  for (const [id, v] of Object.entries(ANIMATIONS)) assert.equal(v.length, 3, id);
+  for (const [id, v] of Object.entries(ANIMATIONS)) assert.deepEqual(v.map((s) => s.verdict === "legal"), [false, false, false, true], id);
 });
 
 test("every scene has a blue and an orange player, cues and a contact point inside its running time", () => {

@@ -78,6 +78,30 @@ export const highBat: Variations = [
     whistle: 1.9,
     cam: { dir: -65, up: 12, focus: ["O", "B", { at: "O.blade", from: 0.5, to: 1.8 }] },
   },
+  {
+    title: "Batted straight to an opponent",
+    verdict: "legal",
+    call: "Play on · Rule 6.4.21 C (a)",
+    why: "It's still a high stick on the puck, but orange is defending and blue gets it. Stopping play would punish the wrong team.",
+    length: 4,
+    actors: [
+      { id: "O", team: "orange", num: 9, path: [[0, 0.2, 7.6], [1.5, 0.1, 9.2], [4, -0.2, 9.0]], keys: [
+        { t: 0, h: "v", look: "puck" }, { t: 0.75, d: 0.6, stride: 0.1, py: 0.98, pitch: 6, sp: 2, top: [0.16, 1.42, 0.35], blade: [-0.5, 2.2, 0.75], toe: [0, 0.3, 1], grip: 0.5, h: 0 },
+        { t: 1.42, d: 0.12, e: "in", blade: [-0.42, 1.92, 0.98] }, { t: 1.53, d: 0.3, e: "out", blade: [-0.5, 0.75, 1.15], top: [0.12, 1.05, 0.4], sp: 24, sy: -14 }, { t: 2.0, d: 0.5, ...REST, h: -30 },
+      ] },
+      { id: "B2", team: "blue", num: 11, path: [[0, -3.4, 14.6], [1.5, -2.8, 12.2], [2.4, -2.5, 11.0], [4, -2.6, 7.6]], keys: [{ t: 0, h: "v", look: "puck" }] },
+      { id: "B", team: "blue", num: 5, path: [[0, 1.6, 14.8], [0.6, 1.7, 14.2], [2.4, 2.0, 12.0], [4, 1.8, 9.6]], keys: [{ t: 0, h: 184, look: "puck" }, ...loft(0.55)] },
+    ],
+    puck: [{ t: 0, at: "B.blade" }, { t: 0.55, at: "B.blade" }, { t: 1.53, at: "O.blade", arc: true }, { t: 1.95, at: [-1.4, 0.02, 10.5], arc: true }, { t: 2.35, at: "B2.blade" }, { t: 4, at: "B2.blade" }],
+    cues: [
+      { t: 0.95, to: 1.48, at: "O.blade", label: "Blade above shoulders", text: "The bat is high, so get ready. Don't blow it yet.", side: "l" },
+      { t: 1.65, to: 2.3, at: "puck", label: "Who gets it?", text: "Wait for the next touch. That decides whether there's a whistle.", side: "l" },
+      { t: 2.35, to: 3.4, at: "B2.blade", label: "Blue has it", text: "The other team gained the puck, so let them attack.", side: "l" },
+    ],
+    contacts: [{ t: 1.53, at: "puck", label: "Stick on puck" }],
+    shoulderLine: { actor: "O", t: 0.8, to: 2.1 },
+    cam: { dir: -16, up: 14, focus: ["O", { at: "B2", from: 1.3 }, { at: "O.blade", from: 0.6, to: 1.8 }, { at: "B", to: 0.6 }] },
+  },
 ];
 
 export const followThrough: Variations = [
@@ -159,6 +183,29 @@ export const followThrough: Variations = [
     shoulderLine: { actor: "O", t: 0.9, to: 2.4 },
     cam: { dir: 84, up: 13, focus: ["O", "B", { at: "O.blade", from: 0.8, to: 2 }] },
   },
+  {
+    title: "High follow-through, nobody near",
+    verdict: "legal",
+    call: "Play on · Rule 6.4.21 C note",
+    why: "The blade may go above the shoulders at the start and end of a slap shot. It doesn't touch anyone or put anyone at risk.",
+    length: 3.8,
+    actors: [
+      { id: "O", team: "orange", num: 9, path: [[0, -1.8, 10], [1.3, -0.5, 8.7], [2, -0.1, 8.4], [3.8, 0.2, 8.0]], keys: [
+        { t: 0, h: "v", look: "puck" }, { t: 0.4, d: 0.6, h: 90, stride: 0 }, ...slapShot(1.6), { t: 1.72, d: 0.3, look: [0, 0.8, 0] }, { t: 2.4, d: 0.6, h: 150, look: "puck" },
+      ] },
+      { id: "B", team: "blue", num: 4, path: [[0, -2.4, 5.6], [1.6, -1.9, 5.2], [2.6, -0.6, 4.0], [3.8, 1.2, 3.4]], keys: [{ t: 0, h: 20, look: "puck", stride: 0 }, { t: 0.5, d: 0.4, p: [P.low] }, { t: 2.0, d: 0.5, ...REST, h: "v" }] },
+      { id: "G", team: "blue", goalie: true, num: 31, path: [[0, 0.1, 0.9], [1.5, 0.25, 1.0], [3.8, 0.3, 0.95]], keys: [{ t: 0, h: 0, look: "puck", stride: 0 }, { t: 1.7, d: 0.28, p: [P.butterfly] }] },
+    ],
+    puck: [{ t: 0, at: [-0.4, 0.02, 9.0] }, { t: 1.4, at: [0.55, 0.02, 8.5] }, { t: 1.6, at: "O.blade" }, { t: 1.98, at: "G.lk", off: [0, 0.05, 0.2] }, { t: 2.35, at: [2.0, 0.02, 2.6], arc: true }, { t: 3.8, at: [3.6, 0.02, 3.6] }],
+    cues: [
+      { t: 0.95, to: 1.45, at: "O.blade", label: "High wind-up is OK", text: "The rule allows a high blade at both ends of a slap shot.", side: "l" },
+      { t: 1.7, to: 2.4, at: "O.blade", label: "High finish", text: "The blade comes up just as high as in the penalty examples." },
+      { t: 1.75, to: 2.7, at: "B.chest", label: "Well clear", text: "The nearest opponent is about three metres away. Check who's inside the swing before you decide.", side: "l" },
+    ],
+    contacts: [{ t: 1.6, at: "puck", label: "Shot" }],
+    shoulderLine: { actor: "O", t: 0.9, to: 2.4 },
+    cam: { dir: 74, up: 15, focus: ["O", "B", { at: "O.blade", from: 0.8, to: 2 }] },
+  },
 ];
 
 /** Down on one knee with the shaft stretched flat along the floor. */
@@ -196,9 +243,9 @@ export const brokenStick: Variations = [
     why: "Orange chases with half a stick and pokes the puck away with it.",
     length: 4.6,
     actors: [
-      { id: "O", team: "orange", num: 3, path: [[0, 1.2, 5.6], [0.8, 0.9, 6.4], [1.6, 1.0, 7.4], [2.5, 0.95, 9.6], [4.6, 0.9, 11.6]], keys: [
+      { id: "O", team: "orange", num: 3, path: [[0, 1.2, 5.6], [0.8, 0.9, 6.4], [1.6, 1.15, 8.1], [2.5, 1.3, 10.8], [4.6, 1.4, 13.0]], keys: [
         { t: 0, h: 10, look: "puck", p: [P.low] }, { t: 0.55, d: 0.2, blade: [-0.1, 0.02, 1.3] }, { t: 0.8, d: 0.14, e: "out", sy: -20, blade: [-0.6, 0.4, 0.9] }, { t: 1.05, d: 0.4, sy: 0, blade: [-0.2, 0.25, 1.3], stride: 1 },
-        { t: 2.15, d: 0.35, e: "in", onR: 0, rh: [-0.4, 0.75, 0.1], pitch: 48, sp: 36, py: 0.76, top: [0.05, 0.36, 0.82], blade: [0.1, 0.02, 2.1], sy: 24, stride: 0.2 }, { t: 2.8, d: 0.5, ...REST },
+        { t: 2.15, d: 0.35, e: "in", onR: 0, rh: [-0.4, 0.75, 0.1], pitch: 48, sp: 36, py: 0.76, top: [0.05, 0.36, 0.82], blade: [-0.5, 0.02, 2.0], sy: 6, stride: 0.2 }, { t: 2.8, d: 0.5, ...REST },
       ], stick: { broken: 0.8 } },
       { id: "B", team: "blue", num: 11, path: [[0, 0.9, 8.2], [0.8, 0.7, 8.3], [1.5, 0.4, 9.2], [2.5, 0.3, 11.2], [4.6, 0.0, 14]], keys: [{ t: 0, h: 180, look: "puck", stride: 0 }, { t: 0.62, d: 0.2, sy: -30, blade: [-0.5, 0.35, 0.7] }, { t: 0.76, d: 0.15, sy: 10, blade: [0.1, 0.05, 1.05] }, { t: 1.0, d: 0.7, h: 8, stride: 1, sy: -6, blade: [0.3, 0.02, 0.85] }, { t: 2.6, d: 0.5, blade: [-0.3, 0.02, 1.0] }], shoots: "R" },
     ],
@@ -211,6 +258,32 @@ export const brokenStick: Variations = [
     contacts: [{ t: 2.46, at: "O.tip", label: "Shaft plays the puck" }],
     whistle: 2.8,
     cam: { dir: 65, up: 17, focus: ["O", "B"] },
+  },
+  {
+    title: "Passing with the broken shaft",
+    verdict: "penalty",
+    call: "Minor penalty · Playing with a broken stick · Rule 6.4.11 A",
+    why: "The stick breaks blocking a shot. Orange keeps the shaft and shoves the loose puck across to a teammate with it.",
+    length: 4.6,
+    actors: [
+      { id: "O", team: "orange", num: 3, path: [[0, 0.3, 4.2], [0.9, 0.2, 5.0], [1.6, 0.1, 5.2], [2.4, 0.1, 5.7], [3.2, 0.2, 6.2], [4.6, 0.3, 6.6]], keys: [
+        { t: 0, h: 0, look: "puck", stride: 0, p: [P.low], blade: [-0.2, 0.02, 1.1] }, { t: 1.02, d: 0.14, e: "out", sy: -26, blade: [-0.6, 0.35, 0.8] },
+        { t: 1.4, d: 0.5, sy: -14, onR: 0, rh: [-0.42, 0.75, 0.1], pitch: 44, sp: 34, py: 0.76, top: [0.12, 0.42, 0.78], blade: [0.85, 0.02, 1.95] },
+        { t: 2.16, d: 0.42, e: "in", sy: 16, blade: [-0.55, 0.02, 2.0], top: [-0.02, 0.4, 0.8] }, { t: 2.9, d: 0.5, ...REST },
+      ], stick: { broken: 1.02 } },
+      { id: "O2", team: "orange", num: 17, path: [[0, -4.2, 4.0], [1.4, -3.8, 6.0], [2.9, -3.4, 8.4], [4.6, -2.6, 12]], keys: [{ t: 0, h: "v", look: "puck" }] },
+      { id: "B", team: "blue", num: 11, path: [[0, 0.7, 9.0], [0.9, 0.5, 8.2], [2.2, 1.3, 9.0], [4.6, -0.6, 10.8]], keys: [{ t: 0, h: 184, look: "puck", stride: 0 }, ...push(0.85), { t: 2.6, d: 0.6, h: "v" }] },
+    ],
+    props: [{ kind: "blade", team: "orange", from: 1.02, keys: [{ t: 1.02, at: [-0.1, 0.2, 6.3], rot: [0, 80, 20] }, { t: 1.5, at: [1.5, 0.02, 5.6], rot: [0, 300, 0], arc: true }, { t: 1.9, at: [1.9, 0.02, 5.4], rot: [0, 350, 0] }] }],
+    puck: [{ t: 0, at: "B.blade" }, { t: 0.85, at: "B.blade" }, { t: 1.02, at: "O.blade" }, { t: 1.6, at: [0.22, 0.02, 7.1] }, { t: 2.42, at: [0.24, 0.02, 7.32] }, { t: 3.05, at: "O2.blade" }, { t: 4.6, at: "O2.blade" }],
+    cues: [
+      { t: 1.05, to: 1.7, at: "O.tip", label: "Blade snaps off", text: "From here the only legal thing to do with the shaft is drop it.", side: "l" },
+      { t: 1.75, to: 2.35, at: "O.lh", label: "Shaft still in hand", text: "Orange has had plenty of time to let go.", side: "l" },
+      { t: 2.4, to: 3.3, at: "puck", label: "Puck moved with it", text: "A quick pass still counts as playing with a broken stick.", side: "l" },
+    ],
+    contacts: [{ t: 2.42, at: "O.tip", label: "Shaft plays the puck" }],
+    whistle: 2.7,
+    cam: { dir: 94, up: 20, focus: ["O", { at: "O2", from: 2.2 }, { at: "B", to: 1.6 }] },
   },
   {
     title: "Drops it straight away",
@@ -299,6 +372,35 @@ export const thrownStick: Variations = [
     contacts: [{ t: 1.27, at: "O2.lh", label: "Thrown" }, { t: 1.9, at: "O.rh", label: "Caught" }],
     whistle: 2.2,
     cam: { dir: 8, up: 16, focus: ["O", "O2", { at: [-1, 2.1, 7.2], from: 1, to: 2 }] },
+  },
+  {
+    title: "Thrown on from the bench",
+    verdict: "penalty",
+    call: "Minor to the receiver · bench minor and game misconduct for the throw · Rules 6.4.11 B and 6.4.32 A",
+    why: "The stick comes from the right place in the wrong way. It has to be handed over at the bench, never thrown on to the floor.",
+    length: 4.8,
+    actors: [
+      { id: "O", team: "orange", num: 3, path: [[0, 7.0, 14.8], [1.6, 8.7, 16.0], [2.3, 9.0, 16.2], [4.8, 8.2, 18.2]], keys: [
+        { t: 0, h: 70, look: "T", stride: 0.4, p: [emptyHands] }, { t: 1.6, d: 0.5, stride: 0, h: 74, look: "ahead", py: 0.6, pitch: 56, sp: 44, rh: [-0.2, 0.07, 0.75], palmR: [0, -1, 0], curlR: 0.2, lf: [0.24, 0, 0.12], rf: [-0.24, 0, -0.1] },
+        { t: 2.3, d: 0.5, ...REST, lf: [0.19, 0, 0.06], h: 0 }, { t: 2.8, d: 0.5, h: "v", stride: 0.7 },
+      ], stick: { from: 2.32 } },
+      { id: "T", team: "orange", num: 22, path: [[0, 13.1, 17.8], [4.8, 13.1, 17.8]], keys: [
+        { t: 0, h: -100, look: "O", p: [P.stand], blade: [-0.1, 0.6, 1.0], top: [0.2, 1.2, 0.35] }, { t: 0.6, d: 0.4, blade: [-0.6, 0.5, 0.5], top: [0.1, 1.0, 0.2], sy: -26 }, { t: 1.0, d: 0.2, e: "in", blade: [-0.05, 0.5, 1.3], top: [0.15, 0.95, 0.62], sy: 14, sp: 26 },
+        { t: 1.2, d: 0.25, e: "out", onL: 0, onR: 0, lh: [0.16, 0.95, 0.75], rh: [-0.16, 0.9, 0.8], palmL: [0, -0.5, 1], palmR: [0, -0.5, 1], curlL: 0, curlR: 0 }, { t: 2.0, d: 0.6, p: [P.stand], ...emptyHands, sy: 0 },
+      ], stick: { until: 1.2 } },
+      { id: "B", team: "blue", num: 11, path: [[0, 5.6, 21.4], [2.4, 3.4, 18.6], [4.8, 1.4, 15]], keys: [{ t: 0, h: "v", look: "ahead" }] },
+    ],
+    props: [...brokenOnFloor(6.6, 13.6), { kind: "stick", team: "orange", from: 1.2, to: 2.32, keys: [{ t: 1.2, at: [12.1, 0.7, 17.6], rot: [0, 70, 20] }, { t: 1.45, at: [11.3, 0.02, 17.2], rot: [0, 60, 0], arc: true }, { t: 2.1, at: [9.7, 0.02, 16.5], rot: [0, 30, 0] }] }],
+    puck: [{ t: 0, at: "B.blade" }, { t: 4.8, at: "B.blade" }],
+    cues: [
+      { t: 0.2, to: 1.1, at: "O.lh", label: "Needs a stick", text: "Orange dropped the broken one and is coming to the bench. So far that's correct.", side: "l" },
+      { t: 1.4, to: 2.15, at: [10.3, 0.05, 16.75], label: "Stick on the floor", text: "It leaves the bench player's hands and slides out. Note who threw it, because they're gone for the game." },
+      { t: 2.3, to: 3.4, at: "O.rh", label: "Takes it off the floor", text: "Taking it earns the receiver a minor. They had to keep going and collect it at the bench.", side: "l" },
+    ],
+    contacts: [{ t: 1.2, at: "T.rh", label: "Thrown" }, { t: 2.32, at: "O.rh", label: "Picked up" }],
+    whistle: 2.6,
+    zones: ["bench"],
+    cam: { dir: -40, up: 20, focus: ["O", "T"] },
   },
   {
     title: "Handed over at the bench",

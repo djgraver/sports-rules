@@ -170,4 +170,4 @@ export interface Scene {
   cam: { dir: number; up?: number; focus: (Anchor | { at: Anchor; from?: number; to?: number })[]; near?: number };
 }
 
-export type Variations = readonly [Scene, Scene, Scene];
+export type Variations = readonly [Scene, Scene, Scene, Scene];

@@ -1,4 +1,4 @@
-import { P, REST, push } from "../poses.ts";
+import { P, REST, push, slapShot } from "../poses.ts";
 import type { Actor, Key, Variations } from "../types.ts";
 
 /** Referee with a straight arm up: a penalty is coming. */
@@ -60,6 +60,32 @@ export const tooMany: Variations = [
     cam: { dir: -58, up: 22, focus: ["O", "N", { at: "B", from: 1.2 }] },
   },
   {
+    title: "Heads off, then turns back",
+    verdict: "penalty",
+    call: "Bench minor · Too many players · Rules 5.5.4 A and 6.4.6 A",
+    why: "The new player comes on, but the one leaving changes their mind and goes after the puck. That's five skaters playing.",
+    length: 4.8,
+    actors: [
+      { id: "O", team: "orange", num: 12, path: [[0, 2.2, 13.4], [1.2, 5.3, 15.9], [1.9, 6.0, 17.3], [2.8, 5.6, 19.4], [4.8, 3.6, 23.6]], keys: [{ t: 0, h: "v", look: [12.5, 1, 17.8] }, { t: 1.2, d: 0.4, look: "puck" }, { t: 1.9, d: 0.3, stride: 1 }] },
+      { id: "N", team: "orange", num: 27, path: [[0, 13.3, 17.8], [0.6, 13.1, 17.8], [1.5, 11.2, 18.1], [2.8, 8.8, 20.2], [4.8, 7.0, 24.6]], from: "rest", keys: [{ t: 0, h: -90, look: "O" }, { t: 0.7, d: 0.4, h: "v", stride: 1, look: "puck" }] },
+      mate("O3", 3, [[0, -1.2, 19.4], [2.3, 0.0, 21.6], [4.8, 1.0, 25]]),
+      mate("O4", 17, [[0, 2.8, 23.4], [2.3, 3.4, 25.4], [4.8, 3.6, 28]]),
+      mate("O5", 8, [[0, 0.2, 15.6], [2.3, 1.2, 17.8], [4.8, 1.8, 21]]),
+      { id: "B", team: "blue", num: 5, path: [[0, 7.6, 26.4], [1.6, 6.6, 23.6], [2.8, 5.8, 22.2], [4.8, 4.8, 24.6]], keys: [{ t: 0, h: "v", look: "puck" }] },
+    ],
+    puck: [{ t: 0, at: [3.0, 0.02, 24.0] }, { t: 2.3, at: [5.2, 0.02, 20.0] }, { t: 2.65, at: "O.blade" }, { t: 4.8, at: "O.blade" }],
+    cues: [
+      { t: 0.7, to: 1.7, at: "N.head", label: "Replacement jumps on", text: "The change has started, so the other player has to finish it." },
+      { t: 1.6, to: 2.5, at: "O.head", label: "Turns back", text: "Look at which way they're skating. This one is still well outside 3 m and is going back to the play.", side: "l" },
+      { t: 2.7, to: 3.8, at: "O.blade", label: "Fifth skater on the puck", text: "Count four plus the goalie. Orange now has five skaters.", side: "l" },
+    ],
+    contacts: [{ t: 2.62, at: "O.blade", label: "Extra player on puck" }],
+    benchGap: { actor: "O", t: 0.7, to: 2.6 },
+    whistle: 2.95,
+    zones: ["bench"],
+    cam: { dir: -58, up: 25, focus: ["O", "N"] },
+  },
+  {
     title: "Clean change",
     verdict: "legal",
     call: "Play on · Rule 5.5.4 B",
@@ -92,31 +118,6 @@ export const tripped = (t: number): Key[] => [
 
 export const delayedPenalty: Variations = [
   {
-    title: "Trip, then a goal",
-    verdict: "legal",
-    tag: "Goal counts",
-    call: "Goal counts · the minor is wiped off · Rule 6.3 C",
-    why: "Orange trips blue but blue keeps the puck, so the arm goes up and play carries on. Blue scores, so the minor isn't served.",
-    length: 5,
-    actors: [
-      { id: "B", team: "blue", num: 7, path: [[0, 1.4, 13.6], [1.0, 1.1, 10.2], [1.4, 1.0, 8.9], [2.0, 0.9, 7.4], [2.6, 0.85, 6.9], [5, 0.85, 6.85]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 0.7, d: 0.3, blade: [-0.5, 0.02, 0.8] }, { t: 1.05, d: 0.2, blade: [-0.1, 0.02, 1.15] }, { t: 1.3, d: 0.1, h: 182 }, ...tripped(1.4)], stick: { until: 1.65 } },
-      { id: "O", team: "orange", num: 21, path: [[0, 2.7, 14.4], [1.0, 1.95, 11.2], [1.4, 1.75, 10.1], [2.2, 2.0, 8.8], [3.2, 1.6, 6.4], [5, 1.0, 4.4]], keys: [{ t: 0, h: "v", look: "B", stride: 1 }, { t: 1.0, d: 0.38, e: "in", p: [P.reach], onR: 0, rh: [-0.45, 0.8, 0.1], blade: [0.68, 0.05, 1.0], top: [0.2, 0.66, 0.5], sy: 16, h: 184 }, { t: 1.7, d: 0.5, ...REST, h: "v", look: "puck" }] },
-      { id: "B2", team: "blue", num: 11, path: [[0, -2.6, 12.0], [1.4, -2.0, 7.6], [2.2, -1.7, 5.6], [5, -1.4, 3.8]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.9, d: 0.4, h: 165, stride: 0 }, ...push(2.65), { t: 3.3, d: 0.5, top: [0.2, 1.4, 0.35], blade: [-0.3, 2.2, 0.8], py: 0.97, pitch: 10 }] },
-      { id: "G", team: "orange", goalie: true, num: 30, path: [[0, 0.2, 0.9], [2.4, -0.4, 0.9], [5, -0.35, 0.85]], keys: [{ t: 0, h: 0, look: "puck", stride: 0 }, { t: 2.6, d: 0.35, p: [P.butterfly], h: -20 }] },
-      { id: "R", team: "ref", path: [[0, 5.4, 12.4], [1.6, 4.6, 9.4], [3, 4.0, 6.8], [5, 3.8, 6.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.2, d: 0.6, h: 235 }, armUp(1.6), blow(3.0), armDown(3.6)] },
-    ],
-    props: [{ kind: "stick", team: "blue", from: 1.65, keys: [{ t: 1.65, at: [0.4, 0.4, 7.8], rot: [0, 60, 15] }, { t: 1.95, at: [-0.2, 0.02, 6.6], rot: [0, 90, 0], arc: true }, { t: 2.4, at: [-0.4, 0.02, 6.2], rot: [0, 110, 0] }] }],
-    puck: [{ t: 0, at: "B.blade" }, { t: 1.24, at: "B.blade" }, { t: 1.95, at: "B2.blade" }, { t: 2.65, at: "B2.blade" }, { t: 2.92, at: [0.5, 0.3, -0.2] }, { t: 3.2, at: [0.4, 0.02, -0.8] }, { t: 5, at: [0.4, 0.02, -0.8] }],
-    cues: [
-      { t: 1.1, to: 1.7, at: "O.blade", label: "Stick in the skates", text: "Orange's stick goes between blue's skates, not on the puck." },
-      { t: 1.75, to: 2.9, at: "R.rh", label: "Arm up, no whistle", text: "Blue still has the puck, so put your arm up and let it run." },
-      { t: 2.95, to: 4.0, at: [0.3, 0.6, 0], label: "Blue scores", text: "The goal goes in before the whistle. It counts and the minor is cancelled.", side: "l" },
-    ],
-    contacts: [{ t: 1.4, at: "O.blade", label: "Stick on skates" }],
-    whistle: 3.1,
-    cam: { dir: -44, up: 20, focus: ["B", { at: "O", to: 2 }, { at: "B2", from: 1.8 }, { at: "R", from: 1.4 }, { at: "G", from: 2 }] },
-  },
-  {
     title: "Trip, then orange gets the puck",
     verdict: "penalty",
     call: "Minor penalty · Tripping · whistle on possession · Rules 6.3 B and 6.4.33",
@@ -139,6 +140,30 @@ export const delayedPenalty: Variations = [
     contacts: [{ t: 1.4, at: "O.blade", label: "Stick on skates" }],
     whistle: 2.55,
     cam: { dir: -28, up: 20, focus: ["B", { at: "O", to: 2.2 }, { at: "O2", from: 1.4 }, { at: "R", from: 1.2 }] },
+  },
+  {
+    title: "Trip, then the goalie covers it",
+    verdict: "penalty",
+    call: "Minor penalty · Tripping · whistle on the freeze · Rules 6.3 B and 6.4.33",
+    why: "Blue gets the shot away but doesn't score. The orange goalie freezes it, which ends blue's chance, so orange serves the minor.",
+    length: 5,
+    actors: [
+      { id: "B", team: "blue", num: 7, path: [[0, 1.4, 13.6], [1.0, 1.1, 10.2], [1.4, 1.0, 8.9], [2.0, 0.9, 7.4], [2.6, 0.85, 6.9], [5, 0.85, 6.85]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 0.7, d: 0.3, blade: [-0.5, 0.02, 0.8] }, { t: 1.05, d: 0.2, blade: [-0.1, 0.02, 1.15] }, { t: 1.3, d: 0.1, h: 182 }, ...tripped(1.4)], stick: { until: 1.65 } },
+      { id: "O", team: "orange", num: 21, path: [[0, 2.7, 14.4], [1.0, 1.95, 11.2], [1.4, 1.75, 10.1], [2.2, 2.0, 8.8], [3.2, 1.6, 6.4], [5, 1.2, 5.0]], keys: [{ t: 0, h: "v", look: "B", stride: 1 }, { t: 1.0, d: 0.38, e: "in", p: [P.reach], onR: 0, rh: [-0.45, 0.8, 0.1], blade: [0.68, 0.05, 1.0], top: [0.2, 0.66, 0.5], sy: 16, h: 184 }, { t: 1.7, d: 0.5, ...REST, h: "v", look: "puck" }] },
+      { id: "B2", team: "blue", num: 11, path: [[0, -2.6, 12.0], [1.4, -2.0, 7.6], [2.2, -1.7, 5.6], [3.4, -1.0, 4.2], [5, -0.9, 3.8]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.9, d: 0.4, h: 165, stride: 0 }, ...push(2.55)] },
+      { id: "G", team: "orange", goalie: true, num: 30, path: [[0, 0.2, 0.9], [2.4, -0.45, 1.0], [5, -0.45, 1.0]], keys: [{ t: 0, h: 0, look: "puck", stride: 0 }, { t: 2.55, d: 0.3, p: [P.butterfly], h: -12 }, { t: 3.0, d: 0.28, lh: [0.1, 0.09, 0.66], palmL: [0, -1, 0], sp: 40, pitch: 28 }] },
+      { id: "R", team: "ref", path: [[0, 5.4, 12.4], [1.6, 4.6, 9.4], [3, 4.0, 6.8], [5, 3.8, 6.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.2, d: 0.6, h: 235 }, armUp(1.6), blow(3.35)] },
+    ],
+    props: [{ kind: "stick", team: "blue", from: 1.65, keys: [{ t: 1.65, at: [0.4, 0.4, 7.8], rot: [0, 60, 15] }, { t: 1.95, at: [-0.2, 0.02, 6.6], rot: [0, 90, 0], arc: true }, { t: 2.4, at: [-0.4, 0.02, 6.2], rot: [0, 110, 0] }] }],
+    puck: [{ t: 0, at: "B.blade" }, { t: 1.24, at: "B.blade" }, { t: 1.95, at: "B2.blade" }, { t: 2.55, at: "B2.blade" }, { t: 2.82, at: [-0.42, 0.12, 1.3] }, { t: 3.05, at: [-0.46, 0.02, 1.68] }, { t: 5, at: [-0.46, 0.02, 1.68] }],
+    cues: [
+      { t: 1.1, to: 1.7, at: "O.blade", label: "Stick in the skates", text: "The trip happens, but blue's teammate picks up the puck." },
+      { t: 1.75, to: 2.7, at: "R.rh", label: "Arm up, no whistle", text: "Let the attack finish. A save or rebound on its own doesn't end it." },
+      { t: 3.1, to: 4.2, at: "G.lh", label: "Goalie freezes it", text: "Covering it does. Blow the whistle and give the minor.", side: "l" },
+    ],
+    contacts: [{ t: 1.4, at: "O.blade", label: "Stick on skates" }],
+    whistle: 3.45,
+    cam: { dir: -44, up: 20, focus: ["B", { at: "O", to: 2 }, { at: "B2", from: 1.8 }, { at: "R", from: 1.4 }, { at: "G", from: 2 }] },
   },
   {
     title: "Major foul, then a goal",
@@ -164,36 +189,34 @@ export const delayedPenalty: Variations = [
     whistle: 3.1,
     cam: { dir: -48, up: 20, focus: ["B", { at: "O", to: 2, from: 0.5 }, { at: "B2", from: 1.8 }, { at: "R", from: 1.4 }, { at: "G", from: 2 }] },
   },
+  {
+    title: "Trip, then a goal",
+    verdict: "legal",
+    tag: "Goal counts",
+    call: "Goal counts · the minor is wiped off · Rule 6.3 C",
+    why: "Orange trips blue but blue keeps the puck, so the arm goes up and play carries on. Blue scores, so the minor isn't served.",
+    length: 5,
+    actors: [
+      { id: "B", team: "blue", num: 7, path: [[0, 1.4, 13.6], [1.0, 1.1, 10.2], [1.4, 1.0, 8.9], [2.0, 0.9, 7.4], [2.6, 0.85, 6.9], [5, 0.85, 6.85]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 0.7, d: 0.3, blade: [-0.5, 0.02, 0.8] }, { t: 1.05, d: 0.2, blade: [-0.1, 0.02, 1.15] }, { t: 1.3, d: 0.1, h: 182 }, ...tripped(1.4)], stick: { until: 1.65 } },
+      { id: "O", team: "orange", num: 21, path: [[0, 2.7, 14.4], [1.0, 1.95, 11.2], [1.4, 1.75, 10.1], [2.2, 2.0, 8.8], [3.2, 1.6, 6.4], [5, 1.0, 4.4]], keys: [{ t: 0, h: "v", look: "B", stride: 1 }, { t: 1.0, d: 0.38, e: "in", p: [P.reach], onR: 0, rh: [-0.45, 0.8, 0.1], blade: [0.68, 0.05, 1.0], top: [0.2, 0.66, 0.5], sy: 16, h: 184 }, { t: 1.7, d: 0.5, ...REST, h: "v", look: "puck" }] },
+      { id: "B2", team: "blue", num: 11, path: [[0, -2.6, 12.0], [1.4, -2.0, 7.6], [2.2, -1.7, 5.6], [5, -1.4, 3.8]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.9, d: 0.4, h: 165, stride: 0 }, ...push(2.65), { t: 3.3, d: 0.5, top: [0.2, 1.4, 0.35], blade: [-0.3, 2.2, 0.8], py: 0.97, pitch: 10 }] },
+      { id: "G", team: "orange", goalie: true, num: 30, path: [[0, 0.2, 0.9], [2.4, -0.4, 0.9], [5, -0.35, 0.85]], keys: [{ t: 0, h: 0, look: "puck", stride: 0 }, { t: 2.6, d: 0.35, p: [P.butterfly], h: -20 }] },
+      { id: "R", team: "ref", path: [[0, 5.4, 12.4], [1.6, 4.6, 9.4], [3, 4.0, 6.8], [5, 3.8, 6.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.2, d: 0.6, h: 235 }, armUp(1.6), blow(3.0), armDown(3.6)] },
+    ],
+    props: [{ kind: "stick", team: "blue", from: 1.65, keys: [{ t: 1.65, at: [0.4, 0.4, 7.8], rot: [0, 60, 15] }, { t: 1.95, at: [-0.2, 0.02, 6.6], rot: [0, 90, 0], arc: true }, { t: 2.4, at: [-0.4, 0.02, 6.2], rot: [0, 110, 0] }] }],
+    puck: [{ t: 0, at: "B.blade" }, { t: 1.24, at: "B.blade" }, { t: 1.95, at: "B2.blade" }, { t: 2.65, at: "B2.blade" }, { t: 2.92, at: [0.5, 0.3, -0.2] }, { t: 3.2, at: [0.4, 0.02, -0.8] }, { t: 5, at: [0.4, 0.02, -0.8] }],
+    cues: [
+      { t: 1.1, to: 1.7, at: "O.blade", label: "Stick in the skates", text: "Orange's stick goes between blue's skates, not on the puck." },
+      { t: 1.75, to: 2.9, at: "R.rh", label: "Arm up, no whistle", text: "Blue still has the puck, so put your arm up and let it run." },
+      { t: 2.95, to: 4.0, at: [0.3, 0.6, 0], label: "Blue scores", text: "The goal goes in before the whistle. It counts and the minor is cancelled.", side: "l" },
+    ],
+    contacts: [{ t: 1.4, at: "O.blade", label: "Stick on skates" }],
+    whistle: 3.1,
+    cam: { dir: -44, up: 20, focus: ["B", { at: "O", to: 2 }, { at: "B2", from: 1.8 }, { at: "R", from: 1.4 }, { at: "G", from: 2 }] },
+  },
 ];
 
 export const injured: Variations = [
-  {
-    title: "Knock, other team attacking",
-    verdict: "legal",
-    call: "Play on until orange gets the puck · Rule 5.5.6 E",
-    why: "Orange blocks a shot and stays down sore. Blue has the puck, so play runs until orange gains possession.",
-    length: 5.8,
-    actors: [
-      { id: "O", team: "orange", num: 3, path: [[0, 0.6, 4.0], [0.8, 0.5, 5.2], [5.8, 0.5, 5.25]], from: "rest", keys: [
-        { t: 0, h: 0, look: "puck", stride: 0, p: [P.low] }, { t: 1.0, d: 0.12, e: "out", py: 0.78, roll: -8, rf: [-0.16, 0.12, -0.12] },
-        { t: 1.15, d: 0.5, e: "in", p: [P.oneKnee], onL: 0, onR: 0, lh: [-0.05, 0.34, 0.2], rh: [-0.24, 0.3, -0.1], sp: 44, pitch: 34, limp: 0.5 }, { t: 2.0, d: 0.7, p: [P.kneel], sp: 40, pitch: 30, lh: [0.05, 0.25, 0.16], rh: [-0.2, 0.22, 0.05], limp: 0.6 },
-      ], stick: { until: 1.35 } },
-      { id: "B", team: "blue", num: 7, path: [[0, 0.7, 9.6], [0.8, 0.6, 8.8], [2, -0.6, 8.2], [5.8, -1.6, 8.6]], keys: [{ t: 0, h: 180, look: "puck", stride: 0 }, ...push(0.75), { t: 1.7, d: 0.5, h: 215 }, ...push(2.4)] },
-      { id: "B2", team: "blue", num: 11, path: [[0, -4.6, 8.4], [2.4, -4.0, 6.2], [3.6, -3.0, 5.6], [5.8, -2.6, 5.8]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 2.3, d: 0.5, h: 120, stride: 0 }, ...push(3.5)] },
-      { id: "O2", team: "orange", num: 17, path: [[0, -1.8, 4.2], [2.4, -1.8, 4.6], [3.4, -1.7, 4.8], [4.4, -1.2, 5.9], [5.8, -0.2, 8.6]], keys: [{ t: 0, h: 0, look: "puck", stride: 0 }, { t: 2.6, d: 0.6, h: -60, p: [P.low] }, { t: 4.0, d: 0.6, ...REST, h: "v" }] },
-      { id: "R", team: "ref", path: [[0, 4.4, 1.8], [2, 3.7, 2.6], [4, 2.8, 3.6], [5.8, 1.8, 4.3]], keys: [{ t: 0, h: -45, look: "puck" }, { t: 2, d: 0.6, look: "O" }, { t: 2.8, d: 0.6, look: "puck" }, blow(3.95), { t: 4.5, d: 0.5, look: "O" }] },
-    ],
-    props: [{ kind: "stick", team: "orange", from: 1.35, keys: [{ t: 1.35, at: [0.9, 0.4, 5.8], rot: [0, 40, 15] }, { t: 1.65, at: [1.6, 0.02, 5.9], rot: [0, 70, 0], arc: true }] }],
-    puck: [{ t: 0, at: "B.blade" }, { t: 0.75, at: "B.blade" }, { t: 1.0, at: "O.rf", off: [0, 0.1, 0.12] }, { t: 1.75, at: "B.blade" }, { t: 2.4, at: "B.blade" }, { t: 2.95, at: "B2.blade" }, { t: 3.5, at: "B2.blade" }, { t: 3.8, at: "O2.blade" }, { t: 5.8, at: "O2.blade" }],
-    cues: [
-      { t: 1.3, to: 2.5, at: "O.head", label: "Down, but moving", text: "Orange is sore but alert, holding the ankle. Keep checking on them.", side: "l" },
-      { t: 1.8, to: 3.4, at: "puck", label: "Blue has the puck", text: "The other team has possession, so let the attack finish.", side: "l" },
-      { t: 3.85, to: 4.9, at: "O2.blade", label: "Orange gets it", text: "The injured player's team gains possession. Whistle now.", side: "l" },
-    ],
-    contacts: [{ t: 1.0, at: "O.rf", label: "Shot hits ankle" }],
-    whistle: 4.05,
-    cam: { dir: 46, up: 20, focus: ["O", { at: "B", to: 3 }, { at: "B2", from: 2.2, to: 3.8 }, { at: "O2", from: 2.6 }, { at: "R", from: 3 }] },
-  },
   {
     title: "Knock, own team has the puck",
     verdict: "stoppage",
@@ -246,5 +269,58 @@ export const injured: Variations = [
     contacts: [{ t: 1.64, at: "O.head", label: "Head on floor" }],
     whistle: 1.9,
     cam: { dir: 32, up: 22, focus: ["O", { at: "B", to: 3 }, { at: "R", from: 1.2 }] },
+  },
+  {
+    title: "Puck in the face",
+    verdict: "stoppage",
+    tag: "Stop play",
+    call: "Stop play at once, whoever has the puck · Rule 5.5.6 note",
+    why: "A rising shot hits orange in the face and they go down holding it. That's obviously serious, so don't wait for possession.",
+    length: 4.6,
+    actors: [
+      { id: "O", team: "orange", num: 3, path: [[0, -0.5, 3.6], [1.0, 0.0, 5.0], [1.6, 0.1, 5.2], [2.0, 0.1, 5.0], [4.6, 0.1, 4.95]], keys: [
+        { t: 0, h: 4, look: "puck", stride: 0 }, { t: 0.8, d: 0.4, p: [P.low] },
+        { t: 1.6, d: 0.1, e: "out", limp: 1, hp: -32, hy: 14, sp: -10, pitch: 4, py: 0.9 }, { t: 1.74, d: 0.35, p: [P.holdFace], hy: 0, limp: 0.4, pitch: 26, py: 0.84 }, { t: 2.05, d: 0.5, e: "in", p: [P.kneel, P.holdFace], pitch: 32, sp: 46 },
+      ], stick: { until: 1.76 } },
+      { id: "B", team: "blue", num: 7, path: [[0, -1.6, 10.6], [1.2, -0.9, 9.9], [2.4, -0.9, 8.8], [3.2, -1.2, 8.1], [4.6, -1.3, 7.9]], keys: [{ t: 0, h: 120, look: "puck" }, { t: 0, d: 0.5, h: 90, stride: 0 }, ...slapShot(1.35), { t: 1.9, d: 0.6, h: 175 }, { t: 2.9, d: 0.5, look: "O" }] },
+      { id: "R", team: "ref", path: [[0, 5.0, 6.8], [1.6, 4.4, 5.8], [2.6, 3.0, 5.0], [3.6, 1.45, 4.5], [4.6, 1.35, 4.5]], keys: [{ t: 0, h: -70, look: "puck", stride: 0 }, { t: 1.65, d: 0.4, look: "O" }, blow(1.85), { t: 2.9, d: 0.4, lh: { s: "chest", v: [0.27, -0.52, 0.08] } }, { t: 3.3, d: 0.5, h: -65, pitch: 34, sp: 28, py: 0.86 }] },
+    ],
+    props: [{ kind: "stick", team: "orange", from: 1.76, keys: [{ t: 1.76, at: [-0.4, 0.8, 5.7], rot: [0, 40, 25] }, { t: 2.1, at: [-0.9, 0.02, 5.8], rot: [0, 75, 0], arc: true }] }],
+    puck: [{ t: 0, at: [-0.5, 0.02, 9.95] }, { t: 1.1, at: [0.1, 0.02, 9.86] }, { t: 1.35, at: "B.blade" }, { t: 1.6, at: "O.head", off: [0, -0.04, 0.16] }, { t: 2.1, at: [-0.8, 0.02, 6.9], arc: true }, { t: 2.7, at: "B.blade" }, { t: 4.6, at: "B.blade" }],
+    cues: [
+      { t: 1.62, to: 2.3, at: "O.head", label: "Hit in the face", text: "The head snaps back as the puck hits it." },
+      { t: 2.35, to: 3.6, at: "O.lh", label: "Down, holding the face", text: "Stick dropped, both hands up, not getting up. Check for blood and look after the player first.", side: "l" },
+      { t: 2.0, to: 2.9, at: "R.head", label: "Whistle at once", text: "Blue has the rebound and may even score. Stop it anyway." },
+    ],
+    contacts: [{ t: 1.6, at: "O.head", label: "Puck on face" }],
+    whistle: 2.0,
+    cam: { dir: 40, up: 18, focus: ["O", { at: "B", to: 1.6 }, { at: "R", from: 1.4 }] },
+  },
+  {
+    title: "Knock, other team attacking",
+    verdict: "legal",
+    call: "Play on until orange gets the puck · Rule 5.5.6 E",
+    why: "Orange blocks a shot and stays down sore. Blue has the puck, so play runs until orange gains possession.",
+    length: 5.8,
+    actors: [
+      { id: "O", team: "orange", num: 3, path: [[0, 0.6, 4.0], [0.8, 0.5, 5.2], [5.8, 0.5, 5.25]], from: "rest", keys: [
+        { t: 0, h: 0, look: "puck", stride: 0, p: [P.low] }, { t: 1.0, d: 0.12, e: "out", py: 0.78, roll: -8, rf: [-0.16, 0.12, -0.12] },
+        { t: 1.15, d: 0.5, e: "in", p: [P.oneKnee], onL: 0, onR: 0, lh: [-0.05, 0.34, 0.2], rh: [-0.24, 0.3, -0.1], sp: 44, pitch: 34, limp: 0.5 }, { t: 2.0, d: 0.7, p: [P.kneel], sp: 40, pitch: 30, lh: [0.05, 0.25, 0.16], rh: [-0.2, 0.22, 0.05], limp: 0.6 },
+      ], stick: { until: 1.35 } },
+      { id: "B", team: "blue", num: 7, path: [[0, 0.7, 9.6], [0.8, 0.6, 8.8], [2, -0.6, 8.2], [5.8, -1.6, 8.6]], keys: [{ t: 0, h: 180, look: "puck", stride: 0 }, ...push(0.75), { t: 1.7, d: 0.5, h: 215 }, ...push(2.4)] },
+      { id: "B2", team: "blue", num: 11, path: [[0, -4.6, 8.4], [2.4, -4.0, 6.2], [3.6, -3.0, 5.6], [5.8, -2.6, 5.8]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 2.3, d: 0.5, h: 120, stride: 0 }, ...push(3.5)] },
+      { id: "O2", team: "orange", num: 17, path: [[0, -1.8, 4.2], [2.4, -1.8, 4.6], [3.4, -1.7, 4.8], [4.4, -1.2, 5.9], [5.8, -0.2, 8.6]], keys: [{ t: 0, h: 0, look: "puck", stride: 0 }, { t: 2.6, d: 0.6, h: -60, p: [P.low] }, { t: 4.0, d: 0.6, ...REST, h: "v" }] },
+      { id: "R", team: "ref", path: [[0, 4.4, 1.8], [2, 3.7, 2.6], [4, 2.8, 3.6], [5.8, 1.8, 4.3]], keys: [{ t: 0, h: -45, look: "puck" }, { t: 2, d: 0.6, look: "O" }, { t: 2.8, d: 0.6, look: "puck" }, blow(3.95), { t: 4.5, d: 0.5, look: "O" }] },
+    ],
+    props: [{ kind: "stick", team: "orange", from: 1.35, keys: [{ t: 1.35, at: [0.9, 0.4, 5.8], rot: [0, 40, 15] }, { t: 1.65, at: [1.6, 0.02, 5.9], rot: [0, 70, 0], arc: true }] }],
+    puck: [{ t: 0, at: "B.blade" }, { t: 0.75, at: "B.blade" }, { t: 1.0, at: "O.rf", off: [0, 0.1, 0.12] }, { t: 1.75, at: "B.blade" }, { t: 2.4, at: "B.blade" }, { t: 2.95, at: "B2.blade" }, { t: 3.5, at: "B2.blade" }, { t: 3.8, at: "O2.blade" }, { t: 5.8, at: "O2.blade" }],
+    cues: [
+      { t: 1.3, to: 2.5, at: "O.head", label: "Down, but moving", text: "Orange is sore but alert, holding the ankle. Keep checking on them.", side: "l" },
+      { t: 1.8, to: 3.4, at: "puck", label: "Blue has the puck", text: "The other team has possession, so let the attack finish.", side: "l" },
+      { t: 3.85, to: 4.9, at: "O2.blade", label: "Orange gets it", text: "The injured player's team gains possession. Whistle now.", side: "l" },
+    ],
+    contacts: [{ t: 1.0, at: "O.rf", label: "Shot hits ankle" }],
+    whistle: 4.05,
+    cam: { dir: 46, up: 20, focus: ["O", { at: "B", to: 3 }, { at: "B2", from: 2.2, to: 3.8 }, { at: "O2", from: 2.6 }, { at: "R", from: 3 }] },
   },
 ];

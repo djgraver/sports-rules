@@ -12,7 +12,7 @@ A fast rule lookup built for a phone. The search box is pinned to the top of the
 
 The sport lives behind the **settings cog**, along with the rulebooks in use (title, edition and year) and how the app adapts them. The app remembers the sport on each device. A slim "Rules Ref" heading sits above the search box.
 
-The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. In inline hockey each one also has three **animated examples** (see below). The optional AI answer code (`lib/answer.ts`) is parked: Settings no longer shows the API key field.
+The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. In inline hockey each one also has four **animated examples** (see below). The optional AI answer code (`lib/answer.ts`) is parked: Settings no longer shows the API key field.
 
 Everything except the optional AI answer runs in the browser with no account or key.
 
@@ -41,9 +41,9 @@ Source URLs and heading patterns live in [`lib/sources.ts`](lib/sources.ts).
 
 ## Animated examples (inline hockey)
 
-Every inline hockey common call has three short 3D scenes for learning to referee, at full or half speed. Orange is always the player being judged, blue is the other team. Yellow numbered rings show what to look for and a red marker shows the contact point.
+Every inline hockey common call has four short 3D scenes for learning to referee, at full or half speed: three where the referee makes the call, then one look-alike where play goes on. Orange is always the player being judged, blue is the other team. Yellow numbered rings show what to look for and a red marker shows the contact point.
 
-- `lib/anim/scenarios/*.ts` holds the scenes: skating paths, pose keys, puck, cues, contacts, the call and why. `lib/anim/index.ts` maps each common call's id to its three scenes, and `lib/anim/ids.ts` lists the ids.
+- `lib/anim/scenarios/*.ts` holds the scenes: skating paths, pose keys, puck, cues, contacts, the call and why. `lib/anim/index.ts` maps each common call's id to its four scenes, and `lib/anim/ids.ts` lists the ids.
 - `lib/anim/pose.ts` turns a scene into body positions at any moment, `character.ts` and `rink.ts` draw them with three.js, `stage.ts` runs the camera and `overlay.ts` draws the markers.
 - Distances are metres. The goal line is z = 0, the centre line is z = 21.2 and the benches are on the +x side. Heading 0 faces up the floor and 180 faces the goal.
 - `test/anim.test.ts` checks every scene, and that every common call has some.
