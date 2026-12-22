@@ -8,6 +8,8 @@ import { routeHash } from "@/lib/route.ts";
 import { buildIndex, lookup, queryTerms, searchRules, type LoadedSport } from "@/lib/search.ts";
 import { getSport } from "@/lib/sources.ts";
 import type { RuleChunk, Scenario, ScenarioFile, SportIndexFile } from "@/lib/types.ts";
+import { ANIMATED } from "@/lib/anim/ids.ts";
+import ScenarioAnimation from "./scenario-animation.tsx";
 import { useNav } from "./use-nav.ts";
 
 export interface SportOption {
@@ -371,6 +373,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
                     <span className="call-title">{s.title}</span>
                     <span className="call-spot">{s.situation}</span>
                     {s.call && <span className="call-line">{s.call}</span>}
+                    {sport === "inline-hockey" && ANIMATED.has(s.id) && <span className="call-anim">▶ 3 animations</span>}
                   </button>
                 </li>
               ))}
@@ -383,7 +386,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
           <button type="button" className="link back" onClick={nav.back}>
             ← All common calls
           </button>
-          <ScenarioCard s={picked} />
+          <ScenarioCard key={picked.id} s={picked} animated={sport === "inline-hockey" && ANIMATED.has(picked.id)} />
         </>
       )}
 
@@ -490,12 +493,13 @@ function Highlight({ text, terms }: { text: string; terms: string[] }) {
   );
 }
 
-function ScenarioCard({ s }: { s: Scenario }) {
+function ScenarioCard({ s, animated }: { s: Scenario; animated: boolean }) {
   return (
     <article className="card scenario">
       <p className="eyebrow">Common call</p>
       <h2>{s.title}</h2>
       <p>{s.situation}</p>
+      {animated && <ScenarioAnimation id={s.id} />}
       {s.spot && s.spot.length > 0 && (
         <>
           <h3>How to spot it</h3>

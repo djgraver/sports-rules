@@ -183,3 +183,50 @@ main { padding-top: 0; }
   width: auto; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px; z-index: 20;
   background: var(--accent); color: var(--bg); border-radius: 999px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
 }
+
+/* v2.9: animated examples in the inline hockey common calls. */
+.call-anim { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+.anim { margin: 14px 0 18px; }
+.anim button { width: auto; margin: 0; }
+.anim-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.anim .anim-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; font-size: 0.8rem; font-weight: 500; line-height: 1.25;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border); border-bottom: 4px solid var(--tone, var(--border)); border-radius: 8px;
+}
+.anim .anim-tab strong { font-size: 0.92rem; }
+.anim .anim-tab[aria-selected="true"] { background: var(--text); color: var(--card); border-color: var(--text); border-bottom-color: var(--tone); }
+.v-penalty { --tone: #e5102a; }
+.v-stoppage { --tone: #f2b705; }
+.v-legal { --tone: #1f9d55; }
+.scenario .anim-title { margin: 12px 0 8px; font-size: 1.05rem; color: var(--text); }
+.anim-view {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; scroll-margin: 170px 0 20px; overflow: hidden; border-radius: 10px; background: #93a6b4;
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.anim-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.anim-view canvas + canvas { pointer-events: none; }
+.anim-scrub { position: relative; margin-top: 8px; }
+.anim-scrub input { display: block; width: 100%; height: 28px; margin: 0; padding: 0; background: none; border: 0; accent-color: var(--accent); }
+.anim-scrub i { position: absolute; top: 0; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: #e5102a; pointer-events: none; }
+.anim-controls { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 6px; }
+.anim-controls button { min-height: 44px; padding: 8px 12px; font-size: 0.92rem; white-space: nowrap; }
+.anim-speed { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.anim .anim-speed button { min-height: 42px; border-radius: 0; background: var(--bg); color: var(--text); }
+.anim .anim-speed button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.anim .anim-contact { background: #c70d24; }
+@media (max-width: 380px) { .anim-controls button { padding: 8px; font-size: 0.86rem; } .anim-controls { gap: 6px; } }
+.anim-key { margin: 8px 0; }
+.anim-key b { padding: 0 5px; border-radius: 4px; color: #fff; }
+.anim-key .o { background: #ff7a14; color: #1c1917; }
+.anim-key .b { background: #1f6bff; }
+.anim-call { margin: 10px 0 4px; padding: 8px 12px; border-left: 5px solid var(--tone); border-radius: 6px; background: var(--bg); font-weight: 700; }
+.anim-why { margin: 6px 0 12px; }
+.anim h4 { margin: 0 0 6px; font-size: 0.95rem; }
+.scenario .anim-cues { list-style: none; margin: 0; padding: 0; }
+.scenario .anim-cues li { margin: 0 0 6px; }
+.anim .anim-cues button {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 8px 10px; text-align: left; font-weight: 400; font-size: 0.94rem; line-height: 1.4;
+  background: none; color: inherit; border: 1px solid var(--border); border-radius: 8px;
+}
+.anim .anim-cues .on button { border-color: #e0b400; box-shadow: inset 4px 0 0 #ffd60a; }
+.anim-cues .n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; background: #ffd60a; color: #1c1917; }
