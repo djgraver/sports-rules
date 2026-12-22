@@ -65,7 +65,7 @@ export const freezeOutside: Variations = [
     cues: [
       { t: 0.3, to: 1.2, at: "O.feet", label: "Goes out to the side", text: "The goalie leaves the crease and heads behind the goal line.", side: "l" },
       { t: 1.8, to: 2.8, at: "O.lh", label: "Smothers the puck", text: "The glove goes down on it to get a whistle." },
-      { t: 1.9, to: 3.2, at: "O.feet", label: "Nothing in the crease", text: "Look back at the crease lines. No pad, skate or stick is still there.", side: "l" },
+      { t: 1.9, to: 3.2, at: "O.feet", label: "Nothing in the crease", text: "Look back at the crease lines. No part of the goalie's body is still there.", side: "l" },
     ],
     contacts: [{ t: 1.74, at: "O.lh", label: "Puck covered" }],
     whistle: 2.3,
@@ -76,7 +76,7 @@ export const freezeOutside: Variations = [
     title: "Playing it with the stick instead",
     verdict: "legal",
     call: "Play on · Rule 6.4.7 B",
-    why: "The goalie may come out of the area and play the puck like anyone else. They just can't freeze it out there.",
+    why: "The goalie may come out of the area and play the puck like anyone else, as far as the centre line. They just can't freeze it out there.",
     length: 4,
     actors: [
       { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0.2, 3.0], [1.2, 0.6, 6.6], [1.8, 0.7, 7.4], [2.6, 0.7, 7.5], [4, 0.5, 5.8]], keys: [
@@ -139,7 +139,7 @@ export const pastCentre: Variations = [
       { t: 1.7, to: 2.5, at: "O.blade", label: "Pokes it away", text: "The goalie doesn't need to keep the puck. Any touch is taking part in the play." },
     ],
     contacts: [{ t: 1.74, at: "O.blade", label: "Stick on puck" }],
-    whistle: 2.2,
+    arm: 2.1,
     zones: ["centre"],
     cam: { dir: 70, up: 17, focus: ["O", { at: "B", from: 0.5 }] },
   },
@@ -162,7 +162,7 @@ export const pastCentre: Variations = [
       { t: 1.7, to: 2.6, at: "O.lk", label: "Gets in the way", text: "The goalie drops on purpose to stop the pass. \"In any manner\" covers the pads and body too." },
     ],
     contacts: [{ t: 1.98, at: "O.lk", label: "Puck hits pads" }],
-    whistle: 2.3,
+    arm: 2.3,
     zones: ["centre"],
     cam: { dir: 66, up: 18, focus: ["O", { at: "B", from: 0.5 }, { at: [0, 0, 21.2], from: 0.6 }] },
   },
@@ -217,7 +217,7 @@ export const holdsPuck: Variations = [
     title: "Covering it with nobody around",
     verdict: "penalty",
     call: "Minor penalty · Holding the puck over 3 seconds · Rule 6.4.7 C",
-    why: "Sitting on the puck is the same as holding it. With no pressure, the goalie has to move it.",
+    why: "Keeping a glove on the puck is holding it with the hand. With no pressure, the goalie has three seconds to move it.",
     length: 5.8,
     actors: [
       { id: "O", team: "orange", goalie: true, num: 30, path: [[0, -0.2, 0.9], [0.8, 0.2, 1.0], [5.8, 0.25, 1.0]], from: "rest", keys: [
@@ -277,7 +277,7 @@ export const holdsPuck: Variations = [
     cues: [
       { t: 1.15, to: 1.9, at: "O.lh", label: "Start counting", text: "The same catch and the same count as the penalties." },
       { t: 2.1, to: 2.75, at: "O.lh", label: "Straight down and out", text: "The goalie looks for a teammate and rolls it to the side, not up the floor.", side: "l" },
-      { t: 3.3, to: 4.2, at: "O2.blade", label: "Back in play", text: "It's gone before three seconds is up. This isn't a hand pass, because goalies are allowed to do it." },
+      { t: 3.3, to: 4.2, at: "O2.blade", label: "Back in play", text: "It's gone before three seconds is up. It isn't a hand pass, because the teammate gets it out to the side, deep in orange's own end." },
     ],
     contacts: [{ t: 1.1, at: "O.lh", label: "Caught" }, { t: 2.6, at: "O.lh", label: "Released" }],
     timer: { t: 1.1, to: 2.6, limit: 3, label: "In the glove" },
@@ -289,8 +289,8 @@ export const netOff: Variations = [
   {
     title: "Shoving the post with an arm",
     verdict: "penalty",
-    call: "Minor penalty · Delay of game · Rule 6.4.8 A (penalty shot in the last 2 minutes)",
-    why: "The goalie reaches for the post and pushes the net off while blue is attacking.",
+    call: "Penalty shot · Net pushed off on a clear chance · Rule 6.4.35 F",
+    why: "Blue is in alone with only the goalie to beat, and the goalie pushes the net off. On a breakaway or a clear chance that's a penalty shot at any time in the game.",
     length: 4.2,
     actors: [
       { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0.1, 0.8], [1.0, 0.35, 0.62], [4.2, 0.35, 0.62]], from: "rest", keys: [
@@ -312,15 +312,16 @@ export const netOff: Variations = [
   {
     title: "Kicking the post with a pad",
     verdict: "penalty",
-    call: "Minor penalty · Delay of game · Rule 6.4.8 A (penalty shot in the last 2 minutes)",
-    why: "The goalie drives a pad into the post. The leg swings away from the puck, which shows it was on purpose.",
+    call: "Minor penalty · Delay of game · Rule 6.4.8 A (penalty shot in the last 2 minutes or overtime)",
+    why: "The goalie drives a pad into the post while the puck is well out to the side. There's no clear chance to score, so it's a minor and not a penalty shot.",
     length: 4.2,
     actors: [
       { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0, 0.8], [1.0, -0.3, 0.55], [4.2, -0.3, 0.55]], from: "rest", keys: [
         { t: 0, h: 10, look: "puck", stride: 0 }, { t: 0.7, d: 0.4, e: "in", p: [P.oneKnee], hang: 0.9, py: 0.5, lf: [0.3, 0.1, -0.25], rf: [-0.24, 0.12, 0.3], onR: 1, lh: [0.5, 0.55, 0.3], blade: [0.0, 0.02, 0.62], top: [-0.3, 0.55, 0.38], look: "puck" },
         { t: 1.15, d: 0.25, rf: [-0.2, 0.16, 0.36], look: [-0.9, 0.3, 0] }, { t: 1.42, d: 0.2, e: "in", rf: [-0.6, 0.12, -0.66], hang: 1 }, { t: 2.1, d: 0.5, rf: [-0.46, 0.1, -0.2], look: "puck" },
       ] },
-      { id: "B", team: "blue", num: 11, path: [[0, 3.0, 6.2], [1.4, 1.8, 3.8], [2.2, 1.4, 3.1], [4.2, 1.3, 3.0]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.6, d: 0.5, h: 195, stride: 0 }] },
+      { id: "B", team: "blue", num: 11, path: [[0, 7.4, 8.6], [1.4, 6.2, 6.2], [2.2, 5.9, 5.6], [4.2, 5.8, 5.4]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.6, d: 0.5, h: 220, stride: 0 }] },
+      { id: "O2", team: "orange", num: 3, path: [[0, 4.6, 5.4], [1.4, 4.4, 4.5], [4.2, 4.3, 4.2]], keys: [{ t: 0, h: 40, look: "puck", stride: 0, p: [P.low] }] },
     ],
     puck: [{ t: 0, at: "B.blade" }, { t: 4.2, at: "B.blade" }],
     net: [{ t: 1.56, d: 0.35, at: [-0.05, 0, -0.5], turn: -24 }],
@@ -330,13 +331,13 @@ export const netOff: Variations = [
     ],
     contacts: [{ t: 1.58, at: "O.rf", label: "Pad hits post" }],
     whistle: 2.0,
-    cam: { dir: -38, up: 18, focus: ["O", { at: "B", from: 0.8, to: 1.6 }, [0, 1.1, -0.8]] },
+    cam: { dir: -38, up: 18, focus: ["O", { at: "B", to: 0.5 }, [0, 1.1, -0.8]] },
   },
   {
     title: "A skater shoves the net off",
     verdict: "penalty",
-    call: "Minor penalty · Delay of game · Rule 6.4.8 A (penalty shot in the last 2 minutes)",
-    why: "The rule covers every player, not just the goalie. A defender pushes the post off to kill blue's attack.",
+    call: "Minor penalty · Delay of game · Rule 6.4.8 A (penalty shot in the last 2 minutes or overtime)",
+    why: "The rule covers every player, not just the goalie. A defender pushes the post off to stop play while blue is still out wide.",
     length: 4.2,
     actors: [
       { id: "O", team: "orange", num: 3, path: [[0, 2.7, 2.6], [1.0, 1.65, 0.95], [1.5, 1.42, 0.55], [4.2, 1.4, 0.5]], keys: [
@@ -344,7 +345,8 @@ export const netOff: Variations = [
         { t: 1.42, d: 0.25, e: "in", rh: { s: "world", v: [0.96, 0.88, -0.34] }, pitch: 40, sp: 32, pz: 0.05, sy: 20 }, { t: 2.0, d: 0.5, ...REST, look: "puck", h: 280 },
       ] },
       { id: "G", team: "orange", goalie: true, num: 30, path: [[0, -0.2, 0.9], [1.4, -0.45, 0.85], [4.2, -0.5, 0.85]], keys: [{ t: 0, h: -15, look: "puck", stride: 0 }, { t: 1, d: 0.5, h: -30 }] },
-      { id: "B", team: "blue", num: 11, path: [[0, -3.2, 6.6], [1.4, -2.0, 3.8], [2.2, -1.6, 3.2], [4.2, -1.6, 3.1]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.6, d: 0.5, h: 155, stride: 0 }] },
+      { id: "B", team: "blue", num: 11, path: [[0, -7.6, 8.4], [1.4, -6.3, 6.0], [2.2, -5.9, 5.4], [4.2, -5.8, 5.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.6, d: 0.5, h: 140, stride: 0 }] },
+      { id: "O2", team: "orange", num: 17, path: [[0, -6.0, 5.0], [1.4, -5.3, 3.5], [4.2, -5.1, 3.2]], keys: [{ t: 0, h: -40, look: "puck", stride: 0, p: [P.low] }] },
     ],
     puck: [{ t: 0, at: "B.blade" }, { t: 4.2, at: "B.blade" }],
     net: [{ t: 1.48, d: 0.35, at: [0.05, 0, -0.5], turn: 24 }],
@@ -355,12 +357,12 @@ export const netOff: Variations = [
     ],
     contacts: [{ t: 1.48, at: "O.rh", label: "Hand on post" }],
     whistle: 1.9,
-    cam: { dir: 126, up: 22, focus: ["O", "G", { at: "B", from: 0.8, to: 1.6 }, [0, 1.1, -0.8]] },
+    cam: { dir: 126, up: 22, focus: ["O", "G", { at: "B", to: 0.5 }, [0, 1.1, -0.8]] },
   },
   {
     title: "Bumped, but it stays on",
     verdict: "legal",
-    call: "Play on · Rule 6.4.8 A",
+    call: "Play on · Rule 6.4.8 A (only a deliberate push is a penalty)",
     why: "The goalie slides into the post making a real save and the net holds. Had it come off by accident: whistle, reset the net, no penalty.",
     length: 4.2,
     actors: [

@@ -160,6 +160,11 @@ export interface Scene {
   timer?: { t: number; to: number; limit: number; label: string };
   /** Measured distance from a player to the bench. */
   benchGap?: { actor: string; t: number; to: number };
+  /**
+   * When the referee's arm goes up for a delayed penalty: the foul is on the team that doesn't have the
+   * puck, so there's no whistle until that team controls it or the puck is frozen (Rule 6.3 B).
+   */
+  arm?: number;
   /** When the whistle goes, if it does. */
   whistle?: number;
   /**

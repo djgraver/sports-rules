@@ -10,7 +10,7 @@ export const handPass: Variations = [
   {
     title: "Swatted across to a teammate",
     verdict: "stoppage",
-    call: "Hand pass · whistle, face-off, no penalty · Rule 6.4.20 C",
+    call: "Hand pass · whistle, face-off in orange's end, no penalty · Rules 6.4.20 C and E",
     why: "Orange swings the glove sideways so the puck goes straight to a teammate. That's directing it, so stop play.",
     length: 4.2,
     actors: [
@@ -34,7 +34,7 @@ export const handPass: Variations = [
   {
     title: "Pushed along the floor to a teammate",
     verdict: "stoppage",
-    call: "Hand pass · whistle, face-off, no penalty · Rule 6.4.20 C",
+    call: "Hand pass · whistle, face-off in orange's end, no penalty · Rules 6.4.20 C and E",
     why: "Pushing the puck along the floor by hand is allowed, until it's deliberately sent to a teammate.",
     length: 4.4,
     actors: [
@@ -57,7 +57,7 @@ export const handPass: Variations = [
   {
     title: "Knocked across in front of the net",
     verdict: "stoppage",
-    call: "Hand pass · whistle, face-off at centre · Rule 6.4.20 E",
+    call: "Hand pass · whistle, face-off at centre, no penalty · Rules 6.4.20 C and E",
     why: "Orange is attacking and bats a high pass across to a teammate. In the attacking zone the face-off goes back to centre.",
     length: 4.2,
     actors: [
@@ -73,7 +73,7 @@ export const handPass: Variations = [
     cues: [
       { t: 0.85, to: 1.42, at: "O.rh", label: "Open glove", text: "Knocking a high puck down is fine. Watch where it goes next.", side: "l" },
       { t: 1.5, to: 2.2, at: "puck", label: "Sent to a teammate", text: "The glove turns and the puck goes sideways to the open teammate, not down to orange's own stick.", side: "l" },
-      { t: 2.25, to: 3.3, at: "O2.blade", label: "Teammate gets it", text: "Whistle before the shot. If you're late and it goes in, the goal doesn't count.", side: "l" },
+      { t: 2.25, to: 3.3, at: "O2.blade", label: "Teammate gets it", text: "Whistle straight away, before the teammate can shoot. Play should already be dead.", side: "l" },
     ],
     contacts: [{ t: 1.42, at: "O.rh", label: "Glove on puck" }],
     whistle: 2.4,
@@ -127,7 +127,7 @@ export const closedHand: Variations = [
     puck: [{ t: 0, at: "B.blade" }, { t: 0.6, at: "B.blade" }, { t: 1.4, at: "O.rh", arc: true }, { t: 2.5, at: "O.rh" }, { t: 2.8, at: [-0.15, 0.02, 11.1], arc: true }, { t: 3.0, at: "O.blade" }, { t: 4.2, at: "O.blade" }],
     cues: [
       { t: 0.85, to: 1.38, at: "O.rh", label: "Open so far", text: "Reaching up with an open glove is legal.", side: "l" },
-      { t: 1.46, to: 2.4, at: "O.rh", label: "Fingers close", text: "The puck stops moving inside the glove. A legal knock-down never stops in the hand.", side: "l" },
+      { t: 1.46, to: 2.4, at: "O.rh", label: "Fingers close", text: "The fingers wrap round the puck and it stays in the glove. Stopping it with an open hand would have been legal.", side: "l" },
       { t: 2.5, to: 3.3, at: "puck", label: "Dropped to own stick", text: "Orange opens the hand and drops it to their own stick to gain control." },
     ],
     contacts: [{ t: 1.41, at: "O.rh", label: "Caught here" }],
@@ -184,7 +184,7 @@ export const closedHand: Variations = [
     title: "Open hand, pushed along the floor",
     verdict: "legal",
     call: "Play on · Rule 6.4.20 C",
-    why: "The hand stays open and the puck never leaves the floor or stops in the glove. Orange pushes it to their own stick.",
+    why: "The hand stays open and the puck never leaves the floor. Orange pushes it to their own stick.",
     length: 4.4,
     actors: [
       { id: "O", team: "orange", num: 8, path: [[0, -1.6, 7], [1.2, -0.5, 8.7], [1.8, -0.4, 9.1], [2.6, -0.5, 10.0], [4.4, -0.8, 13]], keys: [
@@ -240,18 +240,18 @@ export const coverInCrease: Variations = [
     length: 4.4,
     actors: [
       { id: "O", team: "orange", num: 3, path: [[0, 1.9, 2.4], [0.9, 0.9, 1.3], [1.4, 0.45, 0.72], [4.4, 0.42, 0.7]], from: "rest", keys: [
-        { t: 0, h: "v", look: "puck" }, { t: 0.7, d: 0.5, h: 10 }, { t: 0.95, d: 0.4, e: "in", p: [P.kneel], stride: 0, onR: 0, onL: 0, rh: [-0.24, 0.1, 0.62], lh: [0.26, 0.1, 0.6], palmR: [0.8, 0, -0.4], palmL: [-0.8, 0, -0.4], sp: 46, pitch: 34 },
+        { t: 0, h: "v", look: "puck" }, { t: 0.7, d: 0.5, h: 10 }, { t: 0.95, d: 0.4, e: "in", p: [P.kneel], stride: 0, onR: 0, onL: 0, rh: [-0.24, 0.1, 0.5], lh: [0.26, 0.1, 0.48], palmR: [0.8, 0, -0.4], palmL: [-0.8, 0, -0.4], sp: 46, pitch: 34 },
         { t: 1.55, d: 0.4, rh: [-0.1, 0.1, 0.3], lh: [0.1, 0.1, 0.3], sp: 66, pitch: 44, curlR: 0.6, curlL: 0.6, limp: 0.6 },
       ], stick: { until: 1.05 } },
       { id: "G", team: "orange", goalie: true, num: 30, path: [[0, -0.7, 1.0], [0.6, -1.3, 1.3], [4.4, -1.35, 1.35]], keys: [{ t: 0, h: -15, look: "puck" }, { t: 0.2, d: 0.45, p: [P.butterfly], h: -30, stride: 0 }, { t: 1.2, d: 0.6, h: 50 }] },
       { id: "B", team: "blue", num: 11, path: [[0, -0.4, 5.4], [1.1, 0.2, 3.3], [1.6, 0.35, 2.9], [4.4, 0.35, 2.8]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 0.8, d: 0.5, p: [P.reach], h: 180, stride: 0, blade: [-0.1, 0.02, 1.5] }, { t: 1.7, d: 0.6, py: 0.95, pitch: 14, sp: 12, blade: [-0.4, 0.02, 0.95] }] },
     ],
     props: [{ kind: "stick", team: "orange", from: 1.05, keys: [{ t: 1.05, at: [1.3, 0.4, 1.4], rot: [0, 100, 20] }, { t: 1.3, at: [1.75, 0.02, 1.5], rot: [0, 120, 0], arc: true }] }],
-    puck: [{ t: 0, at: [-1.0, 0.02, 2] }, { t: 0.4, at: [-0.5, 0.05, 1.3] }, { t: 1.1, at: [0.42, 0.02, 1.28] }, { t: 1.55, at: [0.42, 0.02, 1.26] }, { t: 1.95, at: [0.42, 0.02, 0.84] }, { t: 4.4, at: [0.42, 0.02, 0.84] }],
+    puck: [{ t: 0, at: [-1.0, 0.02, 2] }, { t: 0.4, at: [-0.5, 0.05, 1.3] }, { t: 1.1, at: [0.42, 0.02, 1.04] }, { t: 1.55, at: [0.42, 0.02, 1.03] }, { t: 1.95, at: [0.42, 0.02, 0.84] }, { t: 4.4, at: [0.42, 0.02, 0.84] }],
     cues: [
-      { t: 0.5, to: 1.3, at: "puck", label: "Loose by the crease", text: "The puck rebounds loose at the edge of the crease.", side: "l" },
+      { t: 0.5, to: 1.3, at: "puck", label: "Loose in the crease", text: "The puck rebounds loose just inside the crease line.", side: "l" },
       { t: 1.35, to: 2.1, at: "O.rh", label: "Hands scoop it in", text: "Both hands go behind the puck and drag it in under the body.", side: "l" },
-      { t: 2.2, to: 3.4, at: "O.chest", label: "Skater, in the crease", text: "Orange is kneeling in the crease and isn't the goalie. Point to centre for the penalty shot." },
+      { t: 2.2, to: 3.4, at: "O.chest", label: "Skater, in the crease", text: "Orange is kneeling in the crease and isn't the goalie. Signal the penalty shot: arms crossed above your head, fists closed." },
     ],
     contacts: [{ t: 1.6, at: "puck", label: "Hands on puck" }],
     whistle: 2.3,
@@ -313,7 +313,7 @@ export const shotBlock: Variations = [
   {
     title: "Puck lodges under the pads",
     verdict: "stoppage",
-    call: "No penalty · whistle, face-off · Rule 6.4.18 A",
+    call: "No penalty · whistle, face-off at the nearest spot · Rules 6.4.18 A note and 5.5.10 A",
     why: "Orange drops to block a shot and the puck gets stuck underneath. The hands never touch it.",
     length: 4.2,
     actors: [

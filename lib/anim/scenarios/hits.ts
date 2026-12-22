@@ -15,7 +15,7 @@ export const hitFromBehind: Variations = [
   {
     title: "Two-handed shove into the boards",
     verdict: "penalty",
-    call: "Match penalty · Rule 6.4.26 C",
+    call: "Match penalty · Checking from behind into the boards · Rule 6.4.26 C",
     why: "Blue is facing the boards and can't see it coming or protect themselves. Orange drives them in with both hands.",
     length: 4,
     actors: [
@@ -35,7 +35,7 @@ export const hitFromBehind: Variations = [
     cues: [
       { t: 0.7, to: 1.8, at: "B.back", label: "Back is turned", text: "Blue is square to the boards with their back to the play. If you can read the whole number, they can't see the hit." },
       { t: 1.55, to: 2.15, at: "O.lh", label: "Both hands push", text: "Orange's hands go into the back, not towards the puck." },
-      { t: 2.35, to: 3.4, at: "B.head", label: "Goes in face-first", text: "Blue hits the boards face-first and can't get their hands up in time." },
+      { t: 2.35, to: 3.4, at: "B.head", label: "Goes in face-first", text: "Blue hits the boards face-first and can't get their hands up in time. That can be a serious injury, so stop play at once (Rule 5.5.6 note)." },
     ],
     contacts: [{ t: 2.0, at: "B.back", label: "Hands in back" }, { t: 2.24, at: "B.head", label: "Into boards" }],
     whistle: 2.5,
@@ -44,7 +44,7 @@ export const hitFromBehind: Variations = [
   {
     title: "Cross-check into the boards",
     verdict: "penalty",
-    call: "Match penalty · Rule 6.4.26 C",
+    call: "Match penalty · Checking from behind into the boards · Rule 6.4.26 C",
     why: "Orange uses the shaft of the stick across blue's back. Into the boards from behind is a match penalty, whatever they're hit with.",
     length: 4,
     actors: [
@@ -88,7 +88,7 @@ export const hitFromBehind: Variations = [
       { t: 1.82, to: 2.6, at: "B.back", label: "Thrown forwards", text: "Blue's head goes back and the body goes forwards. That only happens when the force comes from behind." },
     ],
     contacts: [{ t: 1.71, at: "B.back", label: "Shoulder in back" }],
-    whistle: 2.3,
+    arm: 2.1,
     cam: { dir: 62, up: 15, focus: ["O", "B"] },
   },
   {
@@ -143,7 +143,7 @@ export const puckBattle: Variations = [
       { t: 1.95, to: 2.9, at: "B.chest", label: "Knocked off their feet", text: "The force puts blue on the floor. A ride-off doesn't." },
     ],
     contacts: [{ t: 1.74, at: "O.rs", label: "Shoulder hit" }],
-    whistle: 2.3,
+    arm: 2.1,
     cam: { dir: 70, up: 15, focus: [{ at: "O", from: 0.4 }, "B"] },
   },
   {
@@ -170,7 +170,8 @@ export const puckBattle: Variations = [
       { t: 2.2, to: 3.2, at: "B.chest", label: "Pushed well away", text: "Blue ends up more than a metre from the race." },
     ],
     contacts: [{ t: 1.73, at: "O.rh", label: "Hands push" }],
-    whistle: 2.4,
+    arm: 2.1,
+    whistle: 3.1,
     cam: { dir: 8, up: 14, focus: ["O", "B"] },
   },
   {
@@ -198,7 +199,7 @@ export const puckBattle: Variations = [
       { t: 1.9, to: 2.9, at: "B.head", label: "Hit up high", text: "The jump takes the shoulder up to blue's head and neck.", side: "l" },
     ],
     contacts: [{ t: 1.61, at: "O.ls", label: "Shoulder, up high" }],
-    whistle: 2.1,
+    arm: 2.0,
     cam: { dir: -76, up: 10, focus: ["O", "B"] },
   },
   {
@@ -230,8 +231,8 @@ export const goalieContact: Variations = [
   {
     title: "Running through the goalie",
     verdict: "penalty",
-    call: "No goal · Minor · Charging the goalie · Rule 6.4.12",
-    why: "The goalie is out of the crease but isn't fair game. Orange keeps going straight through them.",
+    call: "No goal · Minor · Charging the goalie · Rules 6.4.12 note and 6.3",
+    why: "The goalie is out of the crease but isn't fair game. The foul is on orange, so play is over as soon as orange has the puck. The shot that follows can't count.",
     length: 4.6,
     actors: [
       { id: "G", team: "blue", goalie: true, num: 31, path: [[0, 0.4, 2.2], [1.1, 0.7, 4.8], [1.6, 0.75, 5.4], [1.95, 0.72, 5.1], [2.4, 0.68, 4.5], [4.6, 0.68, 4.4]], keys: [
@@ -247,10 +248,11 @@ export const goalieContact: Variations = [
     cues: [
       { t: 0.3, to: 1.4, at: "O.feet", label: "Never slows or turns", text: "Orange has time to stop or go around and does neither." },
       { t: 1.78, to: 2.6, at: "G.chest", label: "Goalie flattened", text: "The goalie is taken out of the play, and that's what opens the net." },
-      { t: 2.95, to: 3.9, at: [0, 0.7, 0], label: "Goal comes from it", text: "The goal follows straight from the contact, so it doesn't count.", side: "l" },
+      { t: 2.95, to: 3.9, at: [0, 0.7, 0], label: "Too late to count", text: "Orange's team already had the puck and the whistle has gone. Wash it out and give the minor (a major if it's a heavy hit).", side: "l" },
     ],
     contacts: [{ t: 1.7, at: "O.ls", label: "Shoulder into goalie" }],
-    whistle: 2.7,
+    arm: 1.95,
+    whistle: 2.4,
     cam: { dir: 58, up: 19, focus: ["O", "G", { at: "puck", from: 2.0 }] },
   },
   {
@@ -275,7 +277,7 @@ export const goalieContact: Variations = [
       { t: 1.9, to: 2.9, at: "G.chest", label: "Goalie spun around", text: "The goalie is turned and knocked down to a knee." },
     ],
     contacts: [{ t: 1.71, at: "O.ls", label: "Shoulder clips goalie" }],
-    whistle: 2.2,
+    arm: 2.1,
     cam: { dir: 28, up: 17, focus: ["G", "O"] },
   },
   {
@@ -301,7 +303,7 @@ export const goalieContact: Variations = [
       { t: 2.05, to: 3.1, at: "G.chest", label: "Goalie put down", text: "Being out of the crease doesn't make a goalie fair game.", side: "l" },
     ],
     contacts: [{ t: 1.92, at: "O.ls", label: "Shoulder into goalie" }],
-    whistle: 2.3,
+    arm: 2.3,
     cam: { dir: 104, up: 20, focus: ["G", "O"] },
   },
   {

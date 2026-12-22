@@ -45,6 +45,11 @@ export function drawOverlay(g: CanvasRenderingContext2D, f: Frame, w: number, h:
     const tw = g.measureText("WHISTLE").width + 14 * k;
     taken.push(pill("WHISTLE", w - tw - 10, 10, "#ffffff", RED, 15, 800));
   }
+  if (f.arm) {
+    g.font = `800 ${15 * k}px ${FONT}`;
+    const tw = g.measureText("ARM UP").width + 14 * k;
+    taken.push(pill("ARM UP", w - tw - 10, 10, YELLOW, "#101216", 15, 800));
+  }
   if (f.shoulder) {
     g.font = `700 ${11 * k}px ${FONT}`;
     const tw = g.measureText("shoulder height").width + 14 * k;

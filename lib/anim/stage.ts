@@ -26,6 +26,8 @@ export interface Frame {
   gap: { x: number; y: number; metres: number } | null;
   shoulder: { x: number; y: number } | null;
   whistle: boolean;
+  /** The referee's arm is up and the whistle hasn't gone yet. */
+  arm: boolean;
 }
 
 export const CONTACT_SHOWN = 0.95;
@@ -218,7 +220,7 @@ export class Stage {
 
   render(t: number): Frame {
     const world = this.world;
-    if (!world) return { marks: [], timer: null, gap: null, shoulder: null, whistle: false };
+    if (!world) return { marks: [], timer: null, gap: null, shoulder: null, whistle: false, arm: false };
     const s = world.scene;
     const m: Moment = world.at(t);
     for (const [id, rig] of m.rigs) this.people.get(id)!.update(rig);
@@ -273,7 +275,7 @@ export class Stage {
     this.sun.position.set(look.x + 4.5, 12, look.z + 5);
     this.sun.target.position.copy(look).setY(0);
 
-    const frame: Frame = { marks: [], timer: null, gap: null, shoulder: null, whistle: s.whistle !== undefined && t >= s.whistle };
+    const frame: Frame = { marks: [], timer: null, gap: null, shoulder: null, whistle: s.whistle !== undefined && t >= s.whistle, arm: s.arm !== undefined && t >= s.arm && !(s.whistle !== undefined && t >= s.whistle) };
     const at = (a: Anchor) => (a === "puck" ? (m.puck ?? new Vector3()) : world.point(a, t, m.rigs));
 
     this.dashed.visible = !!s.shoulderLine && t >= s.shoulderLine.t && t <= s.shoulderLine.to;
