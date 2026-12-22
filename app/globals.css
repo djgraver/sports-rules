@@ -188,7 +188,7 @@ main { padding-top: 0; }
 .call-anim { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
 .anim { margin: 14px 0 18px; }
 .anim button { width: auto; margin: 0; }
-.anim-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.anim-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .anim .anim-tab {
   display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; font-size: 0.8rem; font-weight: 500; line-height: 1.25;
   background: var(--bg); color: var(--text); border: 1px solid var(--border); border-bottom: 4px solid var(--tone, var(--border)); border-radius: 8px;

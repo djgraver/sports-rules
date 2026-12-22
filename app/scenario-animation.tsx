@@ -178,7 +178,7 @@ export default function ScenarioAnimation({ id }: { id: string }) {
   return (
     <section className="anim" aria-label="Animated examples">
       <div className="anim-tabs" role="tablist" aria-label="Examples">
-        {[0, 1, 2].map((i) => {
+        {[0, 1, 2, 3].map((i) => {
           const s = mod?.scenes[i];
           return (
             <button key={i} type="button" role="tab" aria-selected={which === i} className={`anim-tab${s ? ` v-${s.verdict}` : ""}`} onClick={() => setWhich(i)}>

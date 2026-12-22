@@ -373,7 +373,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
                     <span className="call-title">{s.title}</span>
                     <span className="call-spot">{s.situation}</span>
                     {s.call && <span className="call-line">{s.call}</span>}
-                    {sport === "inline-hockey" && ANIMATED.has(s.id) && <span className="call-anim">▶ 3 animations</span>}
+                    {sport === "inline-hockey" && ANIMATED.has(s.id) && <span className="call-anim">▶ 4 animations</span>}
                   </button>
                 </li>
               ))}

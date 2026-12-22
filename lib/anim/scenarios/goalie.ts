@@ -1,4 +1,4 @@
-import { P, push } from "../poses.ts";
+import { P, REST, push } from "../poses.ts";
 import type { Variations } from "../types.ts";
 
 export const freezeOutside: Variations = [
@@ -38,7 +38,7 @@ export const freezeOutside: Variations = [
       ] },
       { id: "B", team: "blue", num: 11, path: [[0, -9.2, 10.4], [1.4, -10.9, 7.0], [2.1, -11.2, 5.9], [4.6, -11.0, 5.9]], keys: [{ t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.5, d: 0.4, stride: 0, p: [P.low], h: 200, blade: [0.1, 0.02, 1.0] }, { t: 2.6, d: 0.5, py: 0.95, pitch: 12, sp: 10 }] },
     ],
-    puck: [{ t: 0, at: [-12.35, 0.02, 8.4] }, { t: 1.85, at: [-12.4, 0.05, 4.1] }, { t: 2.1, at: [-12.4, 0.1, 4.1] }, { t: 4.6, at: [-12.4, 0.1, 4.1] }],
+    puck: [{ t: 0, at: [-12.35, 0.02, 8.4] }, { t: 1.85, at: [-12.4, 0.2, 4.15] }, { t: 2.05, at: [-12.36, 0.36, 4.18] }, { t: 4.6, at: [-12.36, 0.36, 4.18] }],
     cues: [
       { t: 0.3, to: 1.4, at: "O.feet", label: "Far from the crease", text: "The goalie has chased it all the way to the side boards.", side: "r" },
       { t: 1.95, to: 3.2, at: "O.lh", label: "Held on the boards", text: "The glove traps the puck against the boards so nobody can play it." },
@@ -49,27 +49,51 @@ export const freezeOutside: Variations = [
     cam: { dir: 86, up: 20, focus: ["O", { at: "B", from: 0.9 }, "puck"] },
   },
   {
-    title: "Stretching out with a pad inside",
-    verdict: "stoppage",
-    call: "Legal freeze · whistle, face-off · Rule 2.3 A note",
-    why: "The puck is outside the area, but part of the goalie's body is still in it. That's enough.",
+    title: "Covering it out past the net",
+    verdict: "penalty",
+    call: "Minor penalty · Goalie freezing outside the area · Rules 2.3 B and 6.4.7 B",
+    why: "Behind the goal line the green area ends. There the goalie must be touching the crease to freeze the puck, and orange isn't.",
     length: 4.4,
     actors: [
-      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0.3, 2.6], [1.1, 0.8, 4.9], [1.7, 0.95, 5.55], [4.4, 0.95, 5.6]], keys: [
-        { t: 0, h: "v", look: "puck", stride: 0.8 }, { t: 1.25, d: 0.45, e: "in", p: [P.prone], stride: 0, h: 4, limp: 0.2, lh: [0.18, 0.08, 1.12], palmL: [0, -1, 0], onR: 1, blade: [-0.75, 0.02, 0.95], top: [-0.45, 0.2, 0.55], py: 0.18 },
-        { t: 1.8, d: 0.4, lh: [0.16, 0.08, 0.98], limp: 0.4 },
+      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0.8, 0.9], [1.0, 2.3, -0.4], [1.7, 3.5, -1.2], [2.1, 3.6, -1.3], [4.4, 3.6, -1.3]], keys: [
+        { t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.3, d: 0.45, e: "in", p: [P.kneel], stride: 0, h: 118, pitch: 50, sp: 38, py: 0.46, lh: [0.12, 0.1, 0.86], palmL: [0, -1, 0], blade: [-0.55, 0.02, 0.8], top: [-0.4, 0.45, 0.4] },
+        { t: 1.85, d: 0.35, lh: [0.06, 0.09, 0.66], sp: 54, pitch: 56 },
       ] },
-      { id: "B", team: "blue", num: 11, path: [[0, 2.2, 12.8], [1.2, 1.7, 9.4], [1.8, 1.6, 8.5], [4.4, 1.7, 8.3]], keys: [{ t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.3, d: 0.4, stride: 0, p: [P.low], h: 195 }, { t: 2.3, d: 0.5, py: 0.95, pitch: 12, sp: 10 }] },
+      { id: "B", team: "blue", num: 11, path: [[0, 7.6, 4.6], [1.2, 6.4, 1.6], [1.9, 5.7, 0.3], [4.4, 5.6, 0.1]], keys: [{ t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.3, d: 0.4, stride: 0, p: [P.low], h: 218 }, { t: 2.3, d: 0.5, ...REST, h: 235 }] },
     ],
-    puck: [{ t: 0, at: [1.4, 0.02, 8.8] }, { t: 1.7, at: [1.16, 0.02, 6.74] }, { t: 2.2, at: [1.16, 0.02, 6.6] }, { t: 4.4, at: [1.16, 0.02, 6.6] }],
+    puck: [{ t: 0, at: [5.6, 0.02, -2.4] }, { t: 1.7, at: [4.3, 0.02, -1.72] }, { t: 2.2, at: [4.24, 0.02, -1.66] }, { t: 4.4, at: [4.24, 0.02, -1.66] }],
     cues: [
-      { t: 1.8, to: 2.8, at: "O.lh", label: "Puck is outside", text: "The glove and the puck are past the edge of the area." },
-      { t: 1.9, to: 3.4, at: "O.lf", label: "Pads still inside", text: "The legs are inside it. Look at the whole body, not just the glove." },
+      { t: 0.3, to: 1.2, at: "O.feet", label: "Goes out to the side", text: "The goalie leaves the crease and heads behind the goal line.", side: "l" },
+      { t: 1.8, to: 2.8, at: "O.lh", label: "Smothers the puck", text: "The glove goes down on it to get a whistle." },
+      { t: 1.9, to: 3.2, at: "O.feet", label: "Nothing in the crease", text: "Look back at the crease lines. No pad, skate or stick is still there.", side: "l" },
     ],
-    contacts: [{ t: 1.72, at: "O.lh", label: "Puck covered" }],
+    contacts: [{ t: 1.74, at: "O.lh", label: "Puck covered" }],
     whistle: 2.3,
+    zones: ["crease", "privileged"],
+    cam: { dir: 24, up: 26, focus: ["O", { at: "B", from: 0.9 }, "puck", [0.9, 0, 0.6]] },
+  },
+  {
+    title: "Playing it with the stick instead",
+    verdict: "legal",
+    call: "Play on · Rule 6.4.7 B",
+    why: "The goalie may come out of the area and play the puck like anyone else. They just can't freeze it out there.",
+    length: 4,
+    actors: [
+      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0.2, 3.0], [1.2, 0.6, 6.6], [1.8, 0.7, 7.4], [2.6, 0.7, 7.5], [4, 0.5, 5.8]], keys: [
+        { t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.3, d: 0.4, stride: 0, sy: -26, blade: [-0.6, 0.02, 0.5], pitch: 34, h: 4 }, { t: 1.8, d: 0.22, e: "in", sy: 22, blade: [0.0, 0.05, 0.95] }, { t: 2.5, d: 0.6, sy: 0, blade: [-0.12, 0.02, 0.62], pitch: 28 },
+      ] },
+      { id: "O2", team: "orange", num: 17, path: [[0, -3.2, 7.2], [2, -2.7, 9.8], [4, -1.9, 13.4]], keys: [{ t: 0, h: "v", look: "puck" }] },
+      { id: "B", team: "blue", num: 11, path: [[0, 2.4, 14.4], [1.4, 1.9, 11.4], [2.4, 1.6, 10.2], [4, -0.2, 11.6]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.4, d: 0.5, h: 200, stride: 0 }, { t: 2.6, d: 0.6, h: "v" }] },
+    ],
+    puck: [{ t: 0, at: [0.7, 0.02, 10.6] }, { t: 1.6, at: [0.4, 0.02, 8.4] }, { t: 1.94, at: "O.blade" }, { t: 2.65, at: "O2.blade" }, { t: 4, at: "O2.blade" }],
+    cues: [
+      { t: 0.8, to: 1.7, at: "O.feet", label: "Outside the area", text: "The goalie is in the same place as in the first example.", side: "l" },
+      { t: 1.75, to: 2.5, at: "O.blade", label: "Stick, no glove", text: "The puck is never covered, so play never stops." },
+      { t: 2.6, to: 3.6, at: "O2.blade", label: "Puck keeps moving", text: "A teammate picks it up and off they go.", side: "l" },
+    ],
+    contacts: [{ t: 1.94, at: "O.blade", label: "Stick on puck" }],
     zones: ["privileged"],
-    cam: { dir: 80, up: 24, focus: ["O", { at: "B", from: 0.9 }, "puck"] },
+    cam: { dir: 72, up: 20, focus: ["O", { at: "B", from: 0.5, to: 1.9 }, { at: "O2", from: 2 }] },
   },
 ];
 
@@ -118,6 +142,29 @@ export const pastCentre: Variations = [
     whistle: 2.2,
     zones: ["centre"],
     cam: { dir: 70, up: 17, focus: ["O", { at: "B", from: 0.5 }] },
+  },
+  {
+    title: "Blocking a pass with the pads",
+    verdict: "penalty",
+    call: "Minor penalty · Goalie past centre · Rule 6.4.7 A",
+    why: "No stick is needed. Dropping in front of a pass past the centre line is still joining in the play.",
+    length: 4.2,
+    actors: [
+      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, -0.6, 17.6], [1.2, -0.3, 21.4], [1.8, -0.2, 22.6], [4.2, -0.2, 22.7]], keys: [
+        { t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.45, d: 0.38, e: "in", p: [P.butterfly], h: 8, stride: 0 }, { t: 2.9, d: 0.7, py: 0.82, hang: 0, lf: [0.32, 0, 0.02], rf: [-0.32, 0, 0.02] },
+      ] },
+      { id: "B", team: "blue", num: 11, path: [[0, 1.4, 28.6], [1.2, 0.7, 26.4], [1.9, 0.5, 25.8], [4.2, 0.8, 25.6]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.0, d: 0.4, h: 184, stride: 0 }, ...push(1.8)] },
+      { id: "B2", team: "blue", num: 7, path: [[0, -2.6, 23.0], [2, -2.2, 19.6], [4.2, -1.8, 17.6]], keys: [{ t: 0, h: "v", look: "puck" }] },
+    ],
+    puck: [{ t: 0, at: "B.blade" }, { t: 1.8, at: "B.blade" }, { t: 1.98, at: "O.lk", off: [0, -0.05, 0.18] }, { t: 2.6, at: [2.2, 0.02, 24.2] }, { t: 4.2, at: [3.8, 0.02, 24.8] }],
+    cues: [
+      { t: 0.7, to: 1.6, at: "O.feet", label: "Over the red line", text: "Both skates are past centre before the pass is made.", side: "l" },
+      { t: 1.7, to: 2.6, at: "O.lk", label: "Gets in the way", text: "The goalie drops on purpose to stop the pass. \"In any manner\" covers the pads and body too." },
+    ],
+    contacts: [{ t: 1.98, at: "O.lk", label: "Puck hits pads" }],
+    whistle: 2.3,
+    zones: ["centre"],
+    cam: { dir: 66, up: 18, focus: ["O", { at: "B", from: 0.5 }, { at: [0, 0, 21.2], from: 0.6 }] },
   },
   {
     title: "Playing it before the line",
@@ -190,25 +237,51 @@ export const holdsPuck: Variations = [
     cam: { dir: -22, up: 18, focus: ["O", { at: "B", to: 0.6 }] },
   },
   {
-    title: "Freezing it under pressure",
-    verdict: "stoppage",
-    call: "Legal freeze · whistle, face-off · Rule 6.4.7 C",
-    why: "An attacker is right on top of the goalie. The three-second rule only applies when nobody is close.",
-    length: 4.2,
+    title: "Skating around with it",
+    verdict: "penalty",
+    call: "Minor penalty · Holding the puck over 3 seconds · Rule 6.4.7 C",
+    why: "The goalie is moving, but the puck isn't. It's in the glove for more than three seconds with nobody near.",
+    length: 5.8,
     actors: [
-      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, -0.2, 0.9], [1, 0.2, 1.0], [4.2, 0.25, 1.0]], from: "rest", keys: [
-        { t: 0, h: 0, look: "puck", stride: 0 }, { t: 0.9, d: 0.4, e: "in", p: [P.butterfly] }, { t: 1.15, d: 0.3, lh: [0.2, 0.09, 0.62], palmL: [0, -1, 0], sp: 40, pitch: 28 },
+      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0, 0.9], [1.5, 0.1, 1.0], [2.8, 1.4, 2.3], [4.2, 2.7, 3.7], [5.8, 2.6, 4.4]], from: "rest", keys: [
+        { t: 0, h: 4, look: "puck", stride: 0 }, { t: 0.7, d: 0.35, lh: [0.5, 1.2, 0.42] }, { t: 1.1, d: 0.3, lh: [0.34, 0.98, 0.42], palmL: [-0.4, 0.6, 0.5] }, { t: 1.6, d: 0.5, h: 42, stride: 0.6, look: "ahead", py: 0.93, pitch: 14 }, { t: 3.6, d: 0.7, look: [-3, 1, 10], stride: 0 }, { t: 4.2, d: 0.6, h: 10 },
       ] },
-      { id: "B", team: "blue", num: 11, path: [[0, 1.8, 7.2], [1.0, 1.0, 4.0], [1.6, 0.75, 2.9], [4.2, 0.85, 3.0]], keys: [{ t: 0, h: "v", look: "puck", stride: 1 }, { t: 1.0, d: 0.4, p: [P.reach], h: 190, stride: 0, blade: [-0.05, 0.02, 1.2] }, { t: 2.0, d: 0.6, py: 0.95, pitch: 12, sp: 10, blade: [-0.45, 0.02, 0.9] }] },
+      { id: "B", team: "blue", num: 11, path: [[0, 1.4, 8.6], [0.9, 1.0, 7.4], [2.2, -1.2, 7.4], [4, -4.6, 9.2], [5.8, -6.0, 12]], keys: [{ t: 0, h: 188, look: "puck", stride: 0 }, ...push(0.75), { t: 1.3, d: 0.7, h: "v", stride: 0.7 }] },
     ],
-    puck: [{ t: 0, at: [1.0, 0.02, 4.4] }, { t: 1.35, at: [0.46, 0.02, 1.62] }, { t: 4.2, at: [0.46, 0.02, 1.6] }],
+    puck: [{ t: 0, at: "B.blade" }, { t: 0.75, at: "B.blade" }, { t: 1.1, at: "O.lh" }, { t: 5.8, at: "O.lh" }],
     cues: [
-      { t: 0.6, to: 1.9, at: "B.blade", label: "Attacker right there", text: "Blue is a stick's length away and trying to play the puck." },
-      { t: 1.5, to: 2.6, at: "O.lh", label: "Quick cover", text: "The goalie covers it to stop the attack. Blow the whistle.", side: "l" },
+      { t: 1.15, to: 2.2, at: "O.lh", label: "Start counting", text: "Count from the catch. Skating with it doesn't restart the count." },
+      { t: 2.4, to: 3.7, at: "O.lh", label: "Glove stays shut", text: "The goalie wanders out and never puts the puck down." },
+      { t: 4.1, to: 5.2, at: "O.head", label: "No pressure", text: "There's no attacker anywhere close, so there's no excuse to hold it." },
     ],
-    contacts: [{ t: 1.42, at: "O.lh", label: "Covered" }],
-    whistle: 1.9,
-    cam: { dir: 68, up: 19, focus: ["O", "B"] },
+    contacts: [{ t: 1.1, at: "O.lh", label: "Caught" }],
+    timer: { t: 1.1, to: 4.5, limit: 3, label: "In the glove" },
+    whistle: 4.4,
+    cam: { dir: 20, up: 18, focus: ["O", { at: "B", to: 0.7 }] },
+  },
+  {
+    title: "Moved on inside three seconds",
+    verdict: "legal",
+    call: "Play on · Rules 6.4.7 C and 6.4.20 D",
+    why: "The goalie catches it, has a look and rolls it out to the side for a teammate. That's quick enough, and goalies may roll it.",
+    length: 4.8,
+    actors: [
+      { id: "O", team: "orange", goalie: true, num: 30, path: [[0, 0, 0.9], [2.4, 0.1, 1.0], [4.8, 0.1, 1.0]], from: "rest", keys: [
+        { t: 0, h: -4, look: "puck", stride: 0 }, { t: 0.7, d: 0.35, lh: [0.5, 1.2, 0.42] }, { t: 1.1, d: 0.3, lh: [0.34, 0.98, 0.42], palmL: [-0.4, 0.6, 0.5] }, { t: 1.6, d: 0.5, h: 66, look: "O2" },
+        { t: 2.0, d: 0.45, py: 0.62, pitch: 44, sp: 34, lh: [0.3, 0.12, 0.5], palmL: [0, -0.4, 1], curlL: 0.3 }, { t: 2.5, d: 0.25, lh: [0.26, 0.14, 0.95] }, { t: 3.0, d: 0.6, py: 0.82, pitch: 28, sp: 14, lh: [0.46, 0.72, 0.36], h: 30, look: "puck" },
+      ] },
+      { id: "O2", team: "orange", num: 17, path: [[0, 5.8, -0.8], [2.0, 4.6, 0.2], [3.3, 3.6, 1.2], [4.8, 3.2, 4.2]], keys: [{ t: 0, h: "v", look: "O", stride: 0.4 }, { t: 2.6, d: 0.6, h: -8, look: "puck" }] },
+      { id: "B", team: "blue", num: 11, path: [[0, -1.8, 8.6], [0.9, -1.2, 7.4], [2.2, -2.2, 7.6], [4.8, -3.6, 9.6]], keys: [{ t: 0, h: 170, look: "puck", stride: 0 }, ...push(0.75), { t: 1.3, d: 0.7, h: "v", stride: 0.7 }] },
+    ],
+    puck: [{ t: 0, at: "B.blade" }, { t: 0.75, at: "B.blade" }, { t: 1.1, at: "O.lh" }, { t: 2.62, at: "O.lh" }, { t: 3.4, at: "O2.blade" }, { t: 4.8, at: "O2.blade" }],
+    cues: [
+      { t: 1.15, to: 1.9, at: "O.lh", label: "Start counting", text: "The same catch and the same count as the penalties." },
+      { t: 2.1, to: 2.75, at: "O.lh", label: "Straight down and out", text: "The goalie looks for a teammate and rolls it to the side, not up the floor.", side: "l" },
+      { t: 3.3, to: 4.2, at: "O2.blade", label: "Back in play", text: "It's gone before three seconds is up. This isn't a hand pass, because goalies are allowed to do it." },
+    ],
+    contacts: [{ t: 1.1, at: "O.lh", label: "Caught" }, { t: 2.6, at: "O.lh", label: "Released" }],
+    timer: { t: 1.1, to: 2.6, limit: 3, label: "In the glove" },
+    cam: { dir: 14, up: 20, focus: ["O", { at: "O2", from: 1.4 }, { at: "B", to: 0.7 }] },
   },
 ];
 
@@ -260,10 +333,35 @@ export const netOff: Variations = [
     cam: { dir: -38, up: 18, focus: ["O", { at: "B", from: 0.8, to: 1.6 }, [0, 1.1, -0.8]] },
   },
   {
-    title: "Knocked off by accident",
-    verdict: "stoppage",
-    call: "No penalty · whistle, reset the net · Rule 6.4.8 A",
-    why: "The goalie slides across to make a real save and their momentum carries them into the post.",
+    title: "A skater shoves the net off",
+    verdict: "penalty",
+    call: "Minor penalty · Delay of game · Rule 6.4.8 A (penalty shot in the last 2 minutes)",
+    why: "The rule covers every player, not just the goalie. A defender pushes the post off to kill blue's attack.",
+    length: 4.2,
+    actors: [
+      { id: "O", team: "orange", num: 3, path: [[0, 2.7, 2.6], [1.0, 1.65, 0.95], [1.5, 1.42, 0.55], [4.2, 1.4, 0.5]], keys: [
+        { t: 0, h: "v", look: "puck" }, { t: 0.9, d: 0.4, h: 226, stride: 0, look: [0.9, 0.8, 0], onR: 0, rh: { s: "world", v: [0.96, 0.95, 0.08] }, palmR: [0, 0, 1], curlR: 0, blade: [0.7, 0.02, 0.7], top: [0.4, 0.85, 0.3] },
+        { t: 1.42, d: 0.25, e: "in", rh: { s: "world", v: [0.96, 0.88, -0.34] }, pitch: 40, sp: 32, pz: 0.05, sy: 20 }, { t: 2.0, d: 0.5, ...REST, look: "puck", h: 280 },
+      ] },
+      { id: "G", team: "orange", goalie: true, num: 30, path: [[0, -0.2, 0.9], [1.4, -0.45, 0.85], [4.2, -0.5, 0.85]], keys: [{ t: 0, h: -15, look: "puck", stride: 0 }, { t: 1, d: 0.5, h: -30 }] },
+      { id: "B", team: "blue", num: 11, path: [[0, -3.2, 6.6], [1.4, -2.0, 3.8], [2.2, -1.6, 3.2], [4.2, -1.6, 3.1]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 1.6, d: 0.5, h: 155, stride: 0 }] },
+    ],
+    puck: [{ t: 0, at: "B.blade" }, { t: 4.2, at: "B.blade" }],
+    net: [{ t: 1.48, d: 0.35, at: [0.05, 0, -0.5], turn: 24 }],
+    cues: [
+      { t: 0.4, to: 1.3, at: "O.head", label: "Not watching the puck", text: "Blue is attacking down the other side, but orange is looking at the post." },
+      { t: 1.35, to: 1.95, at: "O.rh", label: "Reaches for the post", text: "One hand comes off the stick and pushes." },
+      { t: 2.0, to: 3.0, at: [0.87, 0.6, -0.8], label: "Net off its pegs", text: "Nobody ran into it. The net only moved because it was pushed." },
+    ],
+    contacts: [{ t: 1.48, at: "O.rh", label: "Hand on post" }],
+    whistle: 1.9,
+    cam: { dir: 126, up: 22, focus: ["O", "G", { at: "B", from: 0.8, to: 1.6 }, [0, 1.1, -0.8]] },
+  },
+  {
+    title: "Bumped, but it stays on",
+    verdict: "legal",
+    call: "Play on · Rule 6.4.8 A",
+    why: "The goalie slides into the post making a real save and the net holds. Had it come off by accident: whistle, reset the net, no penalty.",
     length: 4.2,
     actors: [
       { id: "O", team: "orange", goalie: true, num: 30, path: [[0, -0.55, 0.75], [1.2, -0.5, 0.7], [1.62, 0.42, 0.36], [2.0, 0.6, 0.2], [4.2, 0.6, 0.2]], keys: [
@@ -273,13 +371,11 @@ export const netOff: Variations = [
       { id: "B", team: "blue", num: 11, path: [[0, 2.8, 4.4], [1.0, 1.9, 2.6], [1.6, 1.6, 2.2], [4.2, 1.6, 2.2]], keys: [{ t: 0, h: "v", look: "puck" }, { t: 0.7, d: 0.4, h: 205, stride: 0 }, ...push(1.42)] },
     ],
     puck: [{ t: 0, at: "B2.blade" }, { t: 0.95, at: "B2.blade" }, { t: 1.32, at: "B.blade" }, { t: 1.42, at: "B.blade" }, { t: 1.6, at: "O.lk", off: [0.1, 0.05, 0.16] }, { t: 2.2, at: [2.8, 0.02, 1.4] }, { t: 4.2, at: [4.6, 0.02, 1.6] }],
-    net: [{ t: 1.74, d: 0.35, at: [0.28, 0, -0.26], turn: 9 }],
     cues: [
       { t: 1.12, to: 1.62, at: "O.chest", label: "Sliding to the shot", text: "The goalie is going across to stop a one-timer. The movement has a reason.", side: "l" },
-      { t: 1.8, to: 2.9, at: "O.lk", label: "Carried into post", text: "They hit the post at the end of the slide. There's no separate push or kick." },
+      { t: 1.8, to: 2.9, at: "O.lk", label: "Carried into post", text: "They hit the post at the end of the slide, with no separate push or kick, and both posts stay on their pegs." },
     ],
     contacts: [{ t: 1.6, at: "puck", label: "Save" }, { t: 1.76, at: [0.89, 0.35, 0.02], label: "Slides into post" }],
-    whistle: 2.2,
     cam: { dir: 84, up: 20, focus: ["O", { at: "B", from: 0.8 }, [0, 1.1, -0.8]] },
   },
 ];
