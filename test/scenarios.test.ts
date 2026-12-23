@@ -5,7 +5,7 @@ import { buildScenarioIndex, searchScenarios } from "../lib/search.ts";
 import type { Scenario, ScenarioFile } from "../lib/types.ts";
 
 const sc = (id: string, title: string, situation: string, tags: string[]): Scenario => ({
-  id, title, situation, tags, rules: [], precedent: [], readings: [], best_call: "", confidence: "High",
+  id, name: title, means: "", title, situation, tags, rules: [], precedent: [], readings: [], best_call: "", confidence: "High",
 });
 
 const file: ScenarioFile = {
@@ -38,7 +38,10 @@ test("scenario files are well formed", { skip: !existsSync(dir) }, () => {
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
     const data = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as ScenarioFile;
     assert.equal(`${data.sport}.json`, f);
+    const names = data.scenarios.map((s) => s.name);
+    assert.equal(new Set(names).size, names.length, `${f}: two calls share a name`);
     for (const s of data.scenarios) {
+      assert.ok(s.name && s.means, `${f}: ${s.id} has no penalty name or meaning`);
       assert.ok(s.id && s.title && s.situation && s.best_call, `${f}: ${s.id}`);
       assert.ok(s.rules.length > 0, `${f}: ${s.id} cites no rules`);
       assert.ok(s.spot && s.spot.length > 0, `${f}: ${s.id} has no "how to spot it" cues`);

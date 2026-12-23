@@ -230,14 +230,14 @@ export interface LoadedScenarios {
 /** Builds the search index for one sport's grey-area scenarios. */
 export function buildScenarioIndex(data: ScenarioFile): LoadedScenarios {
   const index = new MiniSearch<Scenario>({
-    fields: ["title", "tags", "situation", "rules", "readings", "best_call"],
+    fields: ["name", "means", "title", "tags", "situation", "rules", "readings", "best_call"],
     storeFields: [],
     extractField: (doc, field) => {
       const v = (doc as unknown as Record<string, unknown>)[field];
       if (Array.isArray(v)) return v.map((x) => (typeof x === "string" ? x : Object.values(x).join(" "))).join(" ");
       return String(v ?? "");
     },
-    searchOptions: { boost: { title: 3, tags: 2.5, situation: 1.5 }, ...fuzzyOpts, combineWith: "OR" },
+    searchOptions: { boost: { name: 3, title: 3, tags: 2.5, situation: 1.5 }, ...fuzzyOpts, combineWith: "OR" },
   });
   index.addAll(data.scenarios);
   return { file: data, index, byId: new Map(data.scenarios.map((s) => [s.id, s])) };

@@ -215,7 +215,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
     if (!calls) return [];
     if (!terms.length) return calls;
     return calls.filter((s) => {
-      const hay = [s.title, s.situation, s.call ?? "", ...(s.spot ?? []), ...s.tags].join(" ").toLowerCase();
+      const hay = [s.name, s.means, s.title, s.situation, s.call ?? "", ...(s.spot ?? []), ...s.tags].join(" ").toLowerCase();
       return terms.every((t) => hay.includes(t));
     });
   }, [calls, terms]);
@@ -364,7 +364,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
       {showCalls && !picked && (
         <section>
           <p className="muted intro">
-            Situations that often cause arguments in {current.name}, with what to look for and the best call.
+            The calls that come up most in {current.name}: what each one means, what to look for and the best call.
           </p>
           {calls === null ? (
             <p className="muted">Loading…</p>
@@ -375,8 +375,8 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
               {shownCalls.map((s) => (
                 <li key={s.id}>
                   <button type="button" className="card call" onClick={() => nav.go({ screen: "call", id: s.id })}>
-                    <span className="call-title">{s.title}</span>
-                    <span className="call-spot">{s.situation}</span>
+                    <span className="call-title">{s.name}</span>
+                    <span className="call-spot">{s.means}</span>
                     {s.call && <span className="call-line">{s.call}</span>}
                     {sport === "inline-hockey" && ANIMATED.has(s.id) && <span className="call-anim">▶ 4 animations</span>}
                   </button>
@@ -545,9 +545,11 @@ function ScenarioCard({ s, animated }: { s: Scenario; animated: boolean }) {
   return (
     <article className="card scenario">
       <p className="eyebrow">Common call</p>
-      <h2>{s.title}</h2>
-      <p>{s.situation}</p>
+      <h2>{s.name}</h2>
+      <p>{s.means}</p>
       {animated && <ScenarioAnimation id={s.id} />}
+      <h3>{s.title}</h3>
+      <p>{s.situation}</p>
       {s.spot && s.spot.length > 0 && (
         <>
           <h3>How to spot it</h3>
