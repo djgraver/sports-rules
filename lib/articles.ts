@@ -82,7 +82,7 @@ You don't have to put up with abuse because you're a volunteer or because it's "
 These three get mixed up because they aren't the same kind of thing. The first two are **what the player did**. A game misconduct is **how big the penalty is**.
 
 - **Unsportsmanlike conduct:** poor behaviour or arguing. Starts at a **2 minute minor**.
-- **Abuse of officials:** disrespect or abusive language. A **minor or a 10 minute misconduct**, your choice. Abusive language is a misconduct.
+- **Abuse of officials:** disrespect or abusive language. A **minor or a 10 minute misconduct**, your choice. Swearing is a judgement call, covered below.
 - **Game misconduct:** the player is **out for the rest of the game**, because it was serious or because they wouldn't stop.
 
 Rule numbers here are from the Inline Hockey Australia rulebook. Tap one to read it.
@@ -107,7 +107,7 @@ Rule numbers here are from the Inline Hockey Australia rulebook. Tap one to read
 
 **When it applies**
 
-- Obscene, profane or abusive language to any person or official (6.4.9 H).
+- Obscene, profane or abusive language to any person or official (6.4.9 H). See **Swearing** below for how to judge it.
 - Knocking the puck away from an official who is getting it (6.4.9 B).
 - Banging the boards or the goal with a stick or other gear (6.4.9 C).
 - Not going straight to the penalty box (6.4.9 D).
@@ -116,7 +116,7 @@ Rule numbers here are from the Inline Hockey Australia rulebook. Tap one to read
 
 **What to give.** Each act on that list is a **misconduct**: the player sits for 10 minutes, but a substitute comes on straight away, so the team isn't short ([Rule 6.1.4](#/search?q=6.1.4)). For other abuse you can choose a minor or a misconduct (6.4.9 A). For trouble on or near the bench, the rulebook steers you to a bench minor.
 
-**How to apply it.** Ask who it was aimed at. A player who swears at themselves after a missed shot isn't abusing anyone. The same words said to you, or to an opponent, are a misconduct.
+**How to apply it.** Ask who it was aimed at, and whether it was meant to abuse them or was just frustration coming out.
 
 **If they touch you, it's a different rule.** A player who touches, holds, trips or body checks an official gets a **match penalty** ([Rule 6.4.28](#/search?q=6.4.28)). There's no smaller option.
 
@@ -132,7 +132,7 @@ Rule numbers here are from the Inline Hockey Australia rulebook. Tap one to read
 - They keep trying to bait an opponent into a penalty after you've warned them (6.4.9 E).
 - They keep a fight going after it's broken up, or resist you doing your job (6.4.9 D).
 - Someone on the bench throws something on the floor (6.4.9 I), or anyone gets in an official's way (6.4.9 J).
-- Racial or discriminatory remarks, or obscene language or gestures ([Rule 6.4.29](#/search?q=6.4.29)).
+- Racial or discriminatory remarks, or serious obscene language or gestures ([Rule 6.4.29](#/search?q=6.4.29)).
 
 **How to apply it.** Say it plainly, once: "That's a game misconduct. You need to leave the floor." Then go to the scorers and let the captain or coach move the player along. Don't restart until they've gone.
 
@@ -147,15 +147,28 @@ For a coach the ladder is shorter: bench minor, then game misconduct.
 
 **Skip the steps when it's serious.** Threats and discriminatory remarks don't need a warning or a minor first.
 
-## Where the rulebook overlaps
+## Swearing: use your discretion
 
-Two rules cover swearing at someone. Rule 6.4.9 H says misconduct, and Rule 6.4.29 says game misconduct. The rulebook doesn't say how to choose, so this is a suggestion and not a rule:
+There's a fair bit of swearing in most games, and most of it doesn't need a penalty. The word itself matters less than how it was used. Judge three things:
 
-- One heated outburst: **misconduct**.
-- Repeated, threatening, or with an obscene gesture: **game misconduct**.
-- Racist or discriminatory: **game misconduct, every time**. Only 6.4.29 names it.
+1. **Intent.** Who was it for? Swearing at themselves after a missed shot is frustration. Swearing at you or an opponent to insult or threaten them is abuse.
+2. **Intensity.** Was it muttered on the way past, or screamed in someone's face?
+3. **Frequency.** Was it once in the heat of the moment, or are they still going after you've spoken to them?
 
-Arguing has the same overlap, and the steps above work for it. Check whether your league has its own policy, then treat both teams the same way.
+The more of the three you see, and the stronger they are, the bigger the penalty. As a guide:
+
+- **Frustration, not aimed at anyone:** play on, or a quiet "watch the language".
+- **Mild and aimed at someone, or it keeps happening:** a warning, then a minor.
+- **Clearly meant as abuse:** 10 minute misconduct.
+- **Threatening, in someone's face, or won't stop:** game misconduct.
+
+One of the three can be enough. A single quiet threat is serious on intent alone.
+
+**What the rulebook says.** Read strictly, it's harsher than this. Rule 6.4.9 H gives a misconduct for obscene, profane or abusive language to a person or official, and [Rule 6.4.29](#/search?q=6.4.29) gives a game misconduct for obscene or profane language. It doesn't say how to choose between them, so your judgement decides.
+
+**Racist or discriminatory remarks are different.** Don't weigh those up. Rule 6.4.29 names them, and they're a game misconduct every time.
+
+Whatever level you set, use the same one for both teams all game. If your league has its own language policy, follow that.
 
 ## Write it down
 
