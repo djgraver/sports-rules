@@ -12,7 +12,7 @@ A fast rule lookup built for a phone. The search box is pinned to the top of the
 
 The sport lives behind the **settings cog**, along with the rulebooks in use (title, edition and year) and how the app adapts them. The app remembers the sport on each device. A slim "Rules Ref" heading sits above the search box.
 
-The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. In inline hockey each one also has four **animated examples** (see below). The optional AI answer code (`lib/answer.ts`) is parked: Settings no longer shows the API key field.
+The **Common calls** button opens a list headed by the name of each penalty or call. Each one opens with what that penalty means, then gives an example situation, how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. In inline hockey each one also has four **animated examples** (see below). The optional AI answer code (`lib/answer.ts`) is parked: Settings no longer shows the API key field.
 
 Everything except the optional AI answer runs in the browser with no account or key.
 
@@ -35,7 +35,7 @@ Source URLs and heading patterns live in [`lib/sources.ts`](lib/sources.ts).
 ## How it works
 
 1. **Ingest** (`npm run ingest`): downloads each PDF from the governing body, extracts text with `pdftotext`, and splits it into numbered rule sections (`lib/split.ts`). The results (original PDFs, full plain text and parsed `rules/<sport>.json`) are stored in the private `djgraver/sports-rules-data` repo, whose own workflow runs this code and checks for new editions monthly.
-2. **Common calls**: hand-written in the data repo as `scenarios/<sport>.json` (see `Scenario` in `lib/types.ts`), each with `spot`: plain-language cues for recognising the situation on the field. Every rule a scenario cites was checked against the parsed rulebook text.
+2. **Common calls**: hand-written in the data repo as `scenarios/<sport>.json` (see `Scenario` in `lib/types.ts`), each with `name` (the penalty or call, used as the headline), `means` (what it is, in plain language) and `spot`: plain-language cues for recognising the situation on the field. Every rule a scenario cites was checked against the parsed rulebook text.
 3. **Search** (`lib/search.ts`): phrase matching plus BM25 keyword search (MiniSearch) over the rule sections, run in the browser.
 4. **Optional AI answer** (`lib/answer.ts`): called from the browser with the user's own Anthropic API key (entered under Settings, stored only in that browser). Without a key the app still searches the rules. Claude first rewrites the question into rulebook vocabulary ("keeper" → "goalkeeper", "back pass" → "deliberately kicked by a team-mate"), the app searches with those terms, then Claude writes the answer from the matching rules only, citing rule numbers.
 

@@ -36,6 +36,10 @@ export interface SportIndexFile {
 /** A pre-written ruling on a common grey-area situation, stored in sports-rules-data/scenarios. */
 export interface Scenario {
   id: string;
+  /** The penalty or call this is about, used as the headline: "Hooking", "Too many players". */
+  name: string;
+  /** What that penalty or call means, in plain language. */
+  means: string;
   title: string;
   situation: string;
   /** What to look for on the field to recognise this situation, in plain language. */
