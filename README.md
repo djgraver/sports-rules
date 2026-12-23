@@ -10,7 +10,9 @@ A fast rule lookup built for a phone. The search box is pinned to the top of the
 - a rule number (`6.4.20`, `Law 12`, `Art. 25`) jumps straight to that rule,
 - tap a suggestion to open that rule, or press Search for the full list with snippets and links to the page in the official PDF.
 
-The sport lives behind the **settings cog**, along with the rulebooks in use (title, edition and year) and how the app adapts them. The app remembers the sport on each device. A slim "Rules Ref" heading sits above the search box.
+The page title above the search box is the **sport selector**: tap the sport's name to change it. The app remembers the sport on each device. The **settings cog** lists the rulebooks in use (title, edition and year) and how the app adapts them.
+
+**Articles** about refereeing sit below the search box (`lib/articles.ts`, Markdown). An article with no `sports` list shows for every sport; the others show only for the sports they name. `test/articles.test.ts` checks that every rule and common call they link to exists.
 
 The **Common calls** button opens pre-written grey-area situations. Each one says how to spot it on the field, the rules that apply, both readings and a best call. The search box filters them while the list is open. In inline hockey each one also has four **animated examples** (see below). The optional AI answer code (`lib/answer.ts`) is parked: Settings no longer shows the API key field.
 
@@ -86,7 +88,7 @@ It is offline first. After the first visit the whole app opens and works with no
 - Every page load is answered from the cache straight away; scripts, styles, icons and rule data are cache first. Rule data is also saved in IndexedDB, and any request for it falls back to the local copy after 3 seconds (`lib/offline.ts`).
 - A new deploy downloads in the background and shows **New version ready. Tap to update.**
 
-Navigation is one page with hash routes (`#/`, `#/search?q=…`, `#/calls`, `#/calls/<id>`), so any screen reloads offline. Each screen and the settings panel is a history entry: Android's back button steps back through them and never leaves the app, and an on-screen **Back** covers iPad home-screen apps (`app/use-nav.ts`). The optional AI answer always needs a connection.
+Navigation is one page with hash routes (`#/`, `#/search?q=…`, `#/calls`, `#/calls/<id>`, `#/articles/<id>`), so any screen reloads offline. Each screen and the settings panel is a history entry: Android's back button steps back through them and never leaves the app, and an on-screen **Back** covers iPad home-screen apps (`app/use-nav.ts`). The optional AI answer always needs a connection.
 
 Icons: `public/icon-*.png` (manifest), `app/apple-icon.png` (iOS home screen), `app/icon.svg` (browser tab).
 

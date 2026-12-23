@@ -1,12 +1,13 @@
 // Hash routes for the single-page app. Every screen has its own URL (#/calls, #/calls/<id>,
-// #/search?q=...) and they all load the same index.html, so any of them works offline and after
+// #/articles/<id>, #/search?q=...) and they all load the same index.html, so any of them works offline and after
 // a reload. Modals (the settings panel) aren't routes: they're a history entry on top of a screen.
 
 export type Route =
   | { screen: "home" }
   | { screen: "search"; q: string }
   | { screen: "calls" }
-  | { screen: "call"; id: string };
+  | { screen: "call"; id: string }
+  | { screen: "article"; id: string };
 
 export type Modal = "settings";
 
@@ -19,6 +20,7 @@ export function parseRoute(hash: string): Route {
     return q ? { screen: "search", q } : { screen: "home" };
   }
   if (parts[0] === "calls") return parts[1] ? { screen: "call", id: parts[1] } : { screen: "calls" };
+  if (parts[0] === "articles" && parts[1]) return { screen: "article", id: parts[1] };
   return { screen: "home" };
 }
 
@@ -32,6 +34,8 @@ export function routeHash(r: Route): string {
       return "#/calls";
     case "call":
       return `#/calls/${encodeURIComponent(r.id)}`;
+    case "article":
+      return `#/articles/${encodeURIComponent(r.id)}`;
   }
 }
 
