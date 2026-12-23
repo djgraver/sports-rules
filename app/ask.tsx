@@ -3,8 +3,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { makeClient, planSearches, streamAnswer } from "@/lib/answer.ts";
+import { articlesFor } from "@/lib/articles.ts";
 import { loadJson } from "@/lib/offline.ts";
-import { routeHash } from "@/lib/route.ts";
+import { parseRoute, routeHash } from "@/lib/route.ts";
 import { buildIndex, lookup, queryTerms, searchRules, type LoadedSport } from "@/lib/search.ts";
 import { getSport } from "@/lib/sources.ts";
 import type { RuleChunk, Scenario, ScenarioFile, SportIndexFile } from "@/lib/types.ts";
@@ -64,7 +65,7 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   const input = useRef<HTMLInputElement>(null);
   const current = sports.find((s) => s.id === sport)!;
 
-  // Screens are hash routes (#/, #/search?q=, #/calls, #/calls/<id>) and the settings panel is a
+  // Screens are hash routes (#/, #/search?q=, #/calls, #/calls/<id>, #/articles/<id>) and the settings panel is a
   // modal; each one is a history entry, so back (Android's button, swipe-back, or the on-screen
   // Back button) steps through them without leaving or reloading the app. See use-nav.ts.
   const nav = useNav();
@@ -72,6 +73,8 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   const showSettings = nav.modal === "settings";
   const showCalls = route.screen === "calls" || route.screen === "call";
   const picked = route.screen === "call" ? (calls?.find((s) => s.id === route.id) ?? null) : null;
+  const articles = articlesFor(sport);
+  const article = route.screen === "article" ? articles.find((a) => a.id === route.id) : undefined;
   const toggleSettings = () => (showSettings ? nav.closeModal() : nav.openModal("settings"));
 
   // Keep the search box in step with the screen being shown (including after back or a reload).
@@ -83,11 +86,11 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
     if (route.screen === "search") {
       setQuery(route.q);
       setCommitted(true);
-    } else if (route.screen === "home" || ((route.screen === "calls" || route.screen === "call") && was !== "calls" && was !== "call")) {
+    } else if (route.screen === "home" || route.screen === "article" || ((route.screen === "calls" || route.screen === "call") && was !== "calls" && was !== "call")) {
       setQuery("");
       setCommitted(false);
     }
-    if (route.screen === "call") scrollTo(0, 0);
+    if (route.screen === "call" || route.screen === "article") scrollTo(0, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey]);
 
@@ -101,6 +104,9 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
   function chooseSport(id: string) {
     setSport(id);
     store(DEFAULT_STORAGE, id);
+    // A common call or article that the new sport doesn't have can't stay open.
+    if (route.screen === "call") nav.back();
+    else if (route.screen === "article" && !articlesFor(id).some((a) => a.id === route.id)) nav.home();
   }
 
   // Load the rulebook as soon as a sport is picked, so results appear while typing.
@@ -227,7 +233,16 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
               Back
             </button>
           )}
-          <p className="brand">Rules Ref</p>
+          <h1 className="sport-title">
+            <select aria-label="Sport" value={sport} onChange={(e) => chooseSport(e.target.value)}>
+              {sports.map((s) => (
+                <option key={s.id} value={s.id} disabled={!s.loaded}>
+                  {s.name}
+                  {s.loaded ? "" : " (coming soon)"}
+                </option>
+              ))}
+            </select>
+          </h1>
         </div>
         <form
           className="searchrow"
@@ -301,32 +316,18 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
           </ul>
         )}
 
-        <div className="subrow">
-          <button type="button" className="chip" onClick={toggleSettings}>
-            {current.name}
-          </button>
-          {current.scenarioCount > 0 && (
+        {current.scenarioCount > 0 && (
+          <div className="subrow">
             <button type="button" className={`chip${showCalls ? " on" : ""}`} aria-pressed={showCalls} onClick={toggleCalls}>
               Common calls ({current.scenarioCount})
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {showSettings && (
         <section className="card settings">
-          <label htmlFor="sport">Sport</label>
-          <select id="sport" value={sport} onChange={(e) => chooseSport(e.target.value)}>
-            {sports.map((s) => (
-              <option key={s.id} value={s.id} disabled={!s.loaded}>
-                {s.name}
-                {s.loaded ? "" : " (coming soon)"}
-              </option>
-            ))}
-          </select>
-          <p className="muted">The app remembers your choice on this device.</p>
-
-          <h3 className="set-h">Rulebooks used</h3>
+          <h3 className="set-h">{current.name} rulebooks used</h3>
           <ul className="books">
             {current.documents.map((d) => (
               <li key={d.name}>
@@ -348,6 +349,10 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
             The common calls are written for this app in plain language and cite these rules. Your competition&apos;s by-laws can
             change the rules, and they take precedence.
           </p>
+          <p className="muted">
+            The articles are general advice written for this app. They aren&apos;t from the rulebooks.
+          </p>
+          <p className="muted">To change sport, tap its name at the top of the screen. The app remembers your choice on this device.</p>
           <button type="button" onClick={nav.closeModal}>
             Done
           </button>
@@ -465,10 +470,53 @@ export default function Ask({ sports, defaultSport, basePath }: { sports: SportO
         </section>
       )}
 
-      {!showCalls && !query.trim() && !showSettings && (
-        <p className="muted intro">
-          Type a word or a rule number, e.g. {EXAMPLES[sport] ?? "a rule name or number"}. Exact phrases come first.
-        </p>
+      {route.screen === "article" && !committed && (
+        article ? (
+          <article className="card article">
+            <h2>{article.title}</h2>
+            <ReactMarkdown
+              components={{
+                // In-app links go through the router so Back returns here.
+                a: ({ href = "", children }) => (
+                  <a
+                    href={href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      nav.go(parseRoute(href));
+                    }}
+                  >
+                    {children}
+                  </a>
+                ),
+              }}
+            >
+              {article.body}
+            </ReactMarkdown>
+          </article>
+        ) : (
+          <p className="muted">That article isn&apos;t available for {current.name}.</p>
+        )
+      )}
+
+      {route.screen === "home" && !query.trim() && !showSettings && (
+        <>
+          <p className="muted intro">
+            Type a word or a rule number, e.g. {EXAMPLES[sport] ?? "a rule name or number"}. Exact phrases come first.
+          </p>
+          <section>
+            <h2 className="list-h">Articles</h2>
+            <ul className="calls">
+              {articles.map((a) => (
+                <li key={a.id}>
+                  <button type="button" className="card call" onClick={() => nav.go({ screen: "article", id: a.id })}>
+                    <span className="call-title">{a.title}</span>
+                    <span className="call-spot">{a.summary}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
       )}
     </>
   );
