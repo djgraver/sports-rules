@@ -229,7 +229,7 @@ main { padding-top: 0; }
 .anim .anim-cues .on button { border-color: #e0b400; box-shadow: inset 4px 0 0 #ffd60a; }
 .anim-cues .n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; background: #ffd60a; color: #1c1917; }
 
-/* v2.12: the sport selector is the page title, and articles sit under the search box. */
+/* v2.13: the sport selector is the page title, and articles sit under the search box. */
 .sport-title { flex: 1; min-width: 0; margin: 0; font-size: 1.4rem; line-height: 1.25; }
 .sport-title select {
   appearance: none; -webkit-appearance: none; field-sizing: content; width: auto; max-width: 100%;
